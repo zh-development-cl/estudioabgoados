@@ -4,6 +4,7 @@ robots.txt y llms.txt.
 Uso:  python3 sites/abogadosrematesjudiciales/tools/build_site.py
 (Antes, una vez: tools/build_assets.py para logos, íconos y el plano.)
 """
+import hashlib
 import html
 import json
 import os
@@ -17,7 +18,22 @@ CFG = json.load(open(os.path.join(HERE, "site.json"), encoding="utf-8"))
 INTRO = json.load(open(os.path.join(HERE, "intro-parts.json"), encoding="utf-8"))
 TODAY = date.today().isoformat()
 D = CFG["dominio"]
-ASSET_V = "4"   # súbelo al cambiar CSS o JS para renovar la caché
+def _asset_version():
+    """Huella del contenido de public/assets y de los íconos. Va en la URL de cada
+    archivo (?v=...), así un cambio se ve de inmediato aunque el navegador tenga
+    guardada la versión anterior."""
+    h = hashlib.sha1()
+    for root, _, names in sorted(os.walk(os.path.join(PUB, "assets"))):
+        if os.sep + "fonts" in root:
+            continue
+        for n in sorted(names):
+            h.update(n.encode()); h.update(open(os.path.join(root, n), "rb").read())
+    for n in ("favicon.svg", "favicon-32.png", "apple-touch-icon.png"):
+        h.update(open(os.path.join(PUB, n), "rb").read())
+    return h.hexdigest()[:8]
+
+
+ASSET_V = _asset_version()
 
 # ------------------------------------------------------------------ íconos
 
@@ -110,21 +126,13 @@ def header():
     links = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
     mlinks = "".join(f'<a class="item" href="{h}">{t}</a>' for h, t in NAV)
     return f"""<a class="skip" href="#contenido">Ir al contenido</a>
-<div class="topbar">
-  <div class="wrap">
-    <span>{ICO['pin']} {esc(CFG['direccion'])}, {esc(CFG['comuna'])}</span>
-    <div class="r">
-      <a href="tel:{CFG['telefono_href']}">{ICO['phone']} {esc(CFG['telefono'])}</a>
-      <a href="{wa_link()}" rel="noopener">{ICO['wa']} WhatsApp</a>
-    </div>
-  </div>
-</div>
 <header class="site-head">
   <div class="wrap bar">
     <a class="brand" href="/" aria-label="{esc(CFG['nombre'])}, inicio">
-      <img src="/assets/img/logo-horizontal.svg" alt="{esc(CFG['nombre'])}" width="292" height="58">
+      <img class="neg" src="/assets/img/logo-horizontal-negativo.svg" alt="{esc(CFG['nombre'])}" width="292" height="58">
+      <img class="pos" src="/assets/img/logo-horizontal.svg" alt="" width="292" height="58">
     </a>
-    <nav class="nav" aria-label="Principal">{links}<a class="btn navy" href="/#contacto">Contacto</a></nav>
+    <nav class="nav" aria-label="Principal">{links}<a class="btn head-cta" href="/#contacto">Contacto</a></nav>
     <button class="menu-btn" aria-controls="menu-movil" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -181,6 +189,7 @@ def page(path, title, desc, body, jsonld, intro=False, og_type="website"):
     if intro:
         doc = doc.replace('<link rel="stylesheet"', '<link rel="preload" as="image" type="image/webp" href="/assets/fotos/hero-1800.webp" imagesrcset="/assets/fotos/hero-900.webp 900w, /assets/fotos/hero-1800.webp 1800w" imagesizes="100vw" fetchpriority="high">\n<link rel="stylesheet"', 1)
     doc += "\n<body>\n" + (intro_html() if intro else "") + header() + f'\n<main id="contenido">\n{body}\n</main>\n' + footer() + "\n</body>\n</html>\n"
+    doc = re.sub(r'(/assets/(?:img|fotos)/[\w./-]+\.(?:svg|webp|png)|/(?:favicon|apple-touch-icon)[\w.-]*\.(?:svg|png))', rf'\1?v={ASSET_V}', doc)
     out = os.path.join(PUB, path.strip("/"), "index.html") if path != "/" else os.path.join(PUB, "index.html")
     if path.endswith(".html"):
         out = os.path.join(PUB, path.strip("/"))
@@ -344,9 +353,8 @@ def home():
       <a class="btn ghost" href="{wa_link()}" rel="noopener">{ICO['wa']} WhatsApp</a>
     </div>
   </div>
+  <div class="hero-strip rise" style="--i:4"><div class="wrap"><div class="grid">{stages}</div></div></div>
 </section>
-
-<div class="stages"><div class="wrap"><div class="grid rise" style="--i:4">{stages}</div></div></div>
 
 <section class="sec" id="estudio" aria-labelledby="estudio-t">
   <div class="wrap about">
@@ -605,7 +613,7 @@ def extras():
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
-/assets/*
+/assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
 """
     open(os.path.join(PUB, "_headers"), "w", encoding="utf-8").write(headers)

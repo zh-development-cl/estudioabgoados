@@ -24,10 +24,12 @@ function body(path) {
   return cache.get(path);
 }
 
-function respond(path, status = 200) {
+function respond(path, status = 200, versioned = false) {
   const headers = new Headers(SECURITY);
   headers.set('Content-Type', FILES[path][0]);
-  headers.set('Cache-Control', path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate');
+  // Solo lo que se pide con ?v= puede guardarse por un año; el resto se revalida
+  const fixed = versioned || path.startsWith('/assets/fonts/');
+  headers.set('Cache-Control', fixed ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate');
   return new Response(body(path), { status, headers });
 }
 
@@ -36,7 +38,7 @@ const embedded = {
     const url = new URL(request.url);
     let p = decodeURIComponent(url.pathname);
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });
-    if (FILES[p]) return respond(p);
+    if (FILES[p]) return respond(p, 200, url.searchParams.has('v'));
     if (p.endsWith('/') && FILES[p + 'index.html']) return respond(p + 'index.html');
     if (!p.endsWith('/') && FILES[p + '/index.html']) {
       url.pathname = p + '/';

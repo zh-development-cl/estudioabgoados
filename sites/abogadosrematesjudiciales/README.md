@@ -10,10 +10,15 @@ Sitio de **Abogados Remates Judiciales**. Es estático (HTML, CSS y JS sin frame
 | `public/assets/site.css`, `site.js` | Estilos y comportamiento, incluida la animación de entrada. |
 | `tools/site.json` | Teléfono, WhatsApp, dirección y dominio. |
 | `tools/build_site.py` | Contenido y plantillas de las páginas, datos estructurados, sitemap, `robots.txt` y `llms.txt`. |
-| `tools/build_assets.py` | Logos, íconos, imagen para redes y el plano de la portada, a partir de `brand/remates-judiciales/build.py`. |
+| `tools/build_assets.py` | Logos, íconos e imagen para redes, a partir de `brand/remates-judiciales/build.py`. |
+| `tools/build_photos.py` | Convierte las fotografías a WebP en dos tamaños. |
 | `src/worker.js` | Recibe `POST /api/contacto`, lo guarda en D1 y avisa por correo si Brevo está configurado. |
 | `schema.sql` | Tabla `contactos` del buzón único. |
 | `wrangler.jsonc` | Configuración de Cloudflare. |
+
+## Fotografías
+
+Las fotos de `public/assets/fotos/` son imágenes de ambiente generadas con IA (edificios, columnas, escritorio, sala, calle). No retratan al equipo ni la oficina del estudio. Hay que reemplazarlas por fotos reales cuando el cliente las envíe: se dejan los JPG originales en una carpeta y se ejecuta `python3 tools/build_photos.py <carpeta>`, que genera los WebP con los mismos nombres.
 
 ## Comandos
 

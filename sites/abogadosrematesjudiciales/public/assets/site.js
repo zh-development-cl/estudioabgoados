@@ -5,8 +5,7 @@
 
   /* ---------- animación de entrada ---------- */
   const intro = document.querySelector('.intro');
-  const markReady = () => { if (!root.classList.contains('ready')) root.classList.add('ready'); };
-
+  const markReady = () => root.classList.add('ready');
   if (intro && root.classList.contains('play-intro')) {
     let done = false;
     const finish = () => {
@@ -24,47 +23,39 @@
     requestAnimationFrame(markReady);
   }
 
-  /* ---------- plano de la portada: cada línea se dibuja con un pequeño desfase ---------- */
-  document.querySelectorAll('.plan-lines path').forEach((p, i) => p.style.setProperty('--d', String((i * 37) % 1400)));
-  document.querySelectorAll('.plan-lots rect').forEach((r, i) => r.style.setProperty('--d', String(i * 160)));
-
-  /* ---------- encabezado ---------- */
+  /* ---------- encabezado y botón de WhatsApp ---------- */
   const head = document.querySelector('.site-head');
-  const hero = document.querySelector('.hero, .page-hero');
   const wa = document.querySelector('.wa');
-  let lastY = window.scrollY;
   const onScroll = () => {
     const y = window.scrollY;
-    const limit = hero ? hero.offsetHeight - 90 : 40;
-    head.classList.toggle('solid', y > 40);
-    head.classList.toggle('hide', y > limit && y > lastY + 4 && !document.querySelector('.nav.open'));
-    if (y < lastY - 4) head.classList.remove('hide');
+    head.classList.toggle('scrolled', y > 60);
     if (wa) wa.classList.toggle('show', y > window.innerHeight * 0.6);
-    lastY = y;
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- menú en el teléfono ---------- */
+  /* ---------- menú del teléfono ---------- */
   const btn = document.querySelector('.menu-btn');
-  const nav = document.querySelector('.nav');
-  if (btn && nav) {
+  const mnav = document.querySelector('.mnav');
+  if (btn && mnav) {
     const toggle = open => {
-      nav.classList.toggle('open', open);
+      mnav.classList.toggle('open', open);
       btn.setAttribute('aria-expanded', String(open));
-      document.body.style.overflow = open ? 'hidden' : '';
+      btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      document.body.classList.toggle('lock', open);
     };
-    btn.addEventListener('click', () => toggle(!nav.classList.contains('open')));
-    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggle(false)));
+    btn.addEventListener('click', () => toggle(!mnav.classList.contains('open')));
+    mnav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggle(false)));
     window.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
+    window.matchMedia('(min-width: 1021px)').addEventListener('change', e => { if (e.matches) toggle(false); });
   }
 
   /* ---------- aparición al hacer scroll ---------- */
-  const targets = document.querySelectorAll('.reveal, .line-in, .steps');
+  const targets = document.querySelectorAll('.reveal, .steps');
   if ('IntersectionObserver' in window && !reduce) {
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
     targets.forEach(t => io.observe(t));
   } else {
     targets.forEach(t => t.classList.add('in'));

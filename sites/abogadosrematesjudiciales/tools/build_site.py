@@ -99,7 +99,6 @@ def head(title, desc, path, jsonld, og_type="website"):
 def intro_html():
     return f"""<div class="intro" aria-hidden="true">
   <div class="half top"></div><div class="half bot"></div>
-  <div class="seam"></div>
   <div class="stage" style="--base:{INTRO['base']}%"><svg viewBox="{INTRO['viewBox']}"><path class="a" d="{INTRO['a']}"/><path class="rj" d="{INTRO['rj']}"/></svg></div>
   <div class="word"><b>Abogados</b> Remates Judiciales</div>
   <div class="skip-hint">Toque para saltar</div>

@@ -50,6 +50,42 @@
     window.matchMedia('(min-width: 1021px)').addEventListener('change', e => { if (e.matches) toggle(false); });
   }
 
+  /* ---------- desplazamiento suave a las secciones ---------- */
+  // El salto nativo del navegador es brusco en distancias largas. Este acelera y
+  // frena, dura según la distancia y se detiene si la persona mueve la página.
+  let scrollAnim = null;
+  const stopScroll = () => { if (scrollAnim) { cancelAnimationFrame(scrollAnim); scrollAnim = null; } };
+  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const glideTo = el => {
+    const offset = head.offsetHeight + 16;
+    const target = () => Math.max(0, Math.min(el.getBoundingClientRect().top + window.scrollY - offset, document.documentElement.scrollHeight - window.innerHeight));
+    const from = window.scrollY;
+    const dist = Math.abs(target() - from);
+    if (reduce || dist < 4) { window.scrollTo(0, target()); return; }
+    const duration = Math.min(2000, Math.max(700, 500 + dist * 0.25));
+    const t0 = performance.now();
+    stopScroll();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / duration);
+      // el destino se recalcula en cada cuadro: las secciones cambian de alto al aparecer
+      window.scrollTo(0, from + (target() - from) * ease(k));
+      scrollAnim = k < 1 ? requestAnimationFrame(step) : null;
+    };
+    scrollAnim = requestAnimationFrame(step);
+  };
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => window.addEventListener(ev, stopScroll, { passive: true }));
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="#"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    const url = new URL(a.href, location.href);
+    if (url.pathname !== location.pathname || url.origin !== location.origin || url.hash.length < 2) return;
+    const el = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (!el) return;
+    e.preventDefault();
+    history.pushState(null, '', url.hash);
+    requestAnimationFrame(() => glideTo(el));
+  });
+
   /* ---------- aparición al hacer scroll ---------- */
   const targets = document.querySelectorAll('.reveal, .steps');
   if ('IntersectionObserver' in window && !reduce) {

@@ -15,7 +15,7 @@ import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
-from pathops import LineCap, LineJoin, Path, PathOp, op
+from pathops import Path, PathOp, op
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -260,114 +260,137 @@ def mark_punto(height=100.0):
     return {"main": letter, "accent": dot, "w": x1 - x0, "h": y1 - y0}
 
 
-def outline(p, gap):
-    """El contorno de `p` engrosado `gap` hacia afuera (para recortar superposiciones)."""
-    st = Path()
-    p.draw(st.getPen())
-    st.stroke(gap * 2, LineCap.ROUND_CAP, LineJoin.ROUND_JOIN, 4)
-    st.convertConicsToQuads()
-    return union(st, p)
+def arj(kind="ligadura"):
+    """Monograma ARJ en la serif de la familia. Devuelve (piezas, ancho, bajo):
+    piezas es una lista de (path, rol) con la altura de mayúscula en 100 (de
+    y = 0 a y = 100, la línea de base); `bajo` es cuánto baja la J de la base.
+    Roles: "fg" (azul), "acc" (color de acento), "rule" (filete fino).
 
-
-def arj(kind="fila"):
-    """Monograma ARJ en la serif de la familia, como las CC del estudio y la IC
-    de inversiones: la letra en color pasa por encima de las otras, sin bordes
-    ni espacios alrededor. Devuelve una lista de (path, rol) con alto 100; rol es
-    "fg" o "acc".
-
-    fila:   A, R y J en fila; la A y la R se tocan y la J en color cruza la R.
-    centro: la R de martillo al centro, en color, sobre la A y la J.
+    ligadura:  la pata de la R es un trazo en color que cae y se une con el
+               gancho de la J: la R y la J quedan enlazadas en un solo gesto.
+    iniciales: A, R y J en fila, separadas por filetes finos; la A va en color
+               porque es la de «Abogados».
     """
-    A = SERIF.glyph("A")
-    J = SERIF.glyph("J")
-    if kind == "fila":
-        # la R arranca donde termina el pie de la A, para que no se fundan
-        r = place(SERIF.glyph("R"), 712, 0)
-        j = place(J, 1170, 60)
-        parts = [(A, "fg"), (r, "fg"), (j, "acc")]
-    elif kind == "centro":
-        m = mark_r(692.0, parts=True)
-        rm = place(union(m["letter"], m["head"]), 22 + 430, -689)
-        j = place(J, 905, 120)
-        parts = [(A, "fg"), (j, "fg"), (rm, "acc")]
+    A, R, J = SERIF.glyph("A"), SERIF.glyph("R"), SERIF.glyph("J")
+    if kind == "ligadura":
+        xj, xa = 760.0, -764.0   # la A queda apenas separada de la R, sin fundir los pies
+        # R sin su pata: se quita lo que queda bajo la panza, sin tocar el pie del asta
+        cutter = Path()
+        pen = cutter.getPen()
+        pts = [(225, -352), (900, -352), (900, 60), (400, 60), (400, -45), (225, -45)]
+        pen.moveTo(pts[0])
+        for pt in pts[1:]:
+            pen.lineTo(pt)
+        pen.closePath()
+        r_top = minus(R, cutter)
+        # Trazo de la pata: nace en la panza con el ancho de la pata original y
+        # llega a la cara del terminal del gancho de la J (medida en Pagella).
+        eu, el = (xj - 8.0, 107.0), (xj - 8.0, 192.0)
+        over = 14.0   # entra un poco bajo la J para que la unión no deje luz
+        leg = Path()
+        pen = leg.getPen()
+        pen.moveTo((392, -352))
+        pen.curveTo((470, -250), (eu[0] - 160, eu[1] - 20), eu)
+        pen.lineTo((eu[0] + over, eu[1] + 8))
+        pen.lineTo((el[0] + over, el[1] - 4))
+        pen.lineTo(el)
+        pen.curveTo((el[0] - 220, el[1] - 22), (340, -240), (258, -352))
+        pen.closePath()
+        parts = [(place(A, xa, 0), "fg"), (r_top, "fg"), (leg, "acc"), (place(J, xj, 0), "fg")]
+    elif kind == "iniciales":
+        gap = 210.0
+        parts, x = [], 0.0
+        for k, (g, rol) in enumerate(((A, "acc"), (R, "fg"), (J, "fg"))):
+            gx0, _, gx1, _ = bbox([g])
+            parts.append((place(g, x - gx0, 0), rol))
+            x += gx1 - gx0
+            if k < 2:
+                parts.append((rrect(x + gap / 2 - 2.5, -692, 5, 692), "rule"))
+                x += gap
     else:
         raise ValueError(kind)
-    x0, y0, x1, y1 = bbox([p for p, _ in parts])
-    s = 100.0 / (y1 - y0)
-    return [(place(p, -x0 * s, -y0 * s, s), rol) for p, rol in parts], (x1 - x0) * s
+    x0, _, x1, y1 = bbox([p for p, _ in parts])
+    s = 100.0 / 692.0
+    return [(place(p, -x0 * s, 100.0, s), rol) for p, rol in parts], (x1 - x0) * s, max(0.0, y1 * s)
+
+
+def _arj_add(art, c, parts, x=0.0, y=0.0, k=1.0):
+    for p, rol in parts:
+        art.add(place(p, x, y, k), c[rol])
+
+
+def _name_color(kind, c):
+    """En «iniciales», la palabra Abogados va en el color de su inicial."""
+    return c["acc"] if kind == "iniciales" else c["fg"]
 
 
 def arj_simbolo(kind, mode="color", accent="verde"):
     c = palette(mode, accent)
-    parts, _ = arj(kind)
+    parts, _, _ = arj(kind)
     art = Art()
-    for p, rol in parts:
-        art.add(p, c[rol])
+    _arj_add(art, c, parts)
     return art.svg(pad=2, title="ARJ")
 
 
 def arj_horizontal(kind, mode="color", accent="verde"):
-    """Monograma, línea divisoria y el nombre completo en dos líneas del mismo
-    tamaño: «Abogados» y «Remates Judiciales»."""
+    """Monograma, filete y el nombre completo en dos líneas del mismo tamaño."""
     c = palette(mode, accent)
-    parts, w = arj(kind)
+    parts, w, _ = arj(kind)
     k = 1.5
     art = Art()
-    for p, rol in parts:
-        art.add(place(p, 0, 0, k), c[rol])
-    mw, mh = w * k, 100 * k
-    x_rule = mw + 26
-    art.add(rrect(x_rule, 6, 1.4, mh - 12), c["rule"])
-    x = x_rule + 26
-    l1, _ = SERIF.text("Abogados", 60, x, mh * 0.40, 0.05, smcp=True)
-    l2, _ = SERIF.text("Remates Judiciales", 60, x, mh * 0.40 + 60, 0.05, smcp=True)
-    art.add(l1, c["fg"]); art.add(l2, c["fg"])
-    art.add(rrect(x + 2, mh * 0.40 + 60 + 22, 40, 2.6), c["acc"])
+    _arj_add(art, c, parts, k=k)
+    x_rule = w * k + 30
+    art.add(rrect(x_rule, 2, 1.4, 148), c["rule"])
+    x = x_rule + 30
+    l1, _ = SERIF.text("Abogados", 62, x, 64, 0.05, smcp=True)
+    l2, _ = SERIF.text("Remates Judiciales", 62, x, 127, 0.05, smcp=True)
+    art.add(l1, _name_color(kind, c)); art.add(l2, c["fg"])
+    return art.svg(pad=3)
+
+
+def arj_vertical(kind, mode="color", accent="verde"):
+    """Monograma arriba y el nombre en una línea espaciada."""
+    c = palette(mode, accent)
+    parts, w, depth = arj(kind)
+    size, track, gap = 30.0, 0.2, 16.0
+    w1 = SERIF.width("Abogados", size, track, smcp=True)
+    w2 = SERIF.width("Remates Judiciales", size, track, smcp=True)
+    total = w1 + gap + w2
+    k = total * 0.52 / w            # el monograma ocupa cerca de la mitad del ancho del nombre
+    cx = total / 2
+    art = Art()
+    _arj_add(art, c, parts, x=cx - w * k / 2, k=k)
+    y = (100 + depth) * k + 62
+    t1, _ = SERIF.text("Abogados", size, cx - total / 2, y, track, smcp=True)
+    t2, _ = SERIF.text("Remates Judiciales", size, cx - total / 2 + w1 + gap, y, track, smcp=True)
+    art.add(t1, _name_color(kind, c)); art.add(t2, c["fg"])
     return art.svg(pad=3)
 
 
 def arj_linea(kind, mode="color", accent="verde"):
     """Monograma y el nombre en una línea, para encabezados angostos."""
     c = palette(mode, accent)
-    parts, w = arj(kind)
+    parts, w, _ = arj(kind)
     art = Art()
-    for p, rol in parts:
-        art.add(p, c[rol])
-    art.add(rrect(w + 20, 8, 1.2, 84), c["rule"])
-    t, _ = SERIF.text("Abogados Remates Judiciales", 40, w + 42, 64, 0.05, smcp=True)
-    art.add(t, c["fg"])
-    return art.svg(pad=3)
-
-
-def arj_vertical(kind, mode="color", accent="verde"):
-    c = palette(mode, accent)
-    parts, w = arj(kind)
-    k = 1.25
-    size = 46.0
-    tw = SERIF.width("Remates Judiciales", size, 0.06, smcp=True)
-    cx = tw / 2
-    art = Art()
-    for p, rol in parts:
-        art.add(place(p, cx - w * k / 2, 0, k), c[rol])
-    y = 100 * k + 70
-    t1, _ = SERIF.text("Abogados", size, cx, y, 0.06, "middle", smcp=True)
-    t2, _ = SERIF.text("Remates Judiciales", size, cx, y + 50, 0.06, "middle", smcp=True)
-    art.add(t1, c["fg"]); art.add(t2, c["fg"])
-    art.add(rrect(cx - 20, y + 74, 40, 2.6), c["acc"])
+    _arj_add(art, c, parts)
+    art.add(rrect(w + 22, 4, 1.2, 96), c["rule"])
+    x = w + 44
+    t1, w1 = SERIF.text("Abogados", 40, x, 66, 0.05, smcp=True)
+    t2, _ = SERIF.text("Remates Judiciales", 40, x + w1 + 13, 66, 0.05, smcp=True)
+    art.add(t1, _name_color(kind, c)); art.add(t2, c["fg"])
     return art.svg(pad=3)
 
 
 def arj_avatar(kind, accent="verde", shape="square"):
     c = palette("negativo", accent)
     side = 200.0
-    parts, w = arj(kind)
-    k = 0.92 if kind == "fila" else 0.95
+    parts, w, depth = arj(kind)
+    k = 148.0 / w
     x = (side - w * k) / 2
-    y = (side - 100 * k) / 2 - (6 if kind == "fila" else 4)
+    y = (side - (100 + depth) * k) / 2
     art = Art()
     art.add(circle(side / 2, side / 2, side / 2) if shape == "circle" else rrect(0, 0, side, side, 44), c["bg"])
-    for p, rol in parts:
-        art.add(place(p, x, y, k), c[rol])
+    _arj_add(art, c, parts, x=x, y=y, k=k)
     return art.svg(box=(0, 0, side, side), title="ARJ")
 
 
@@ -583,6 +606,14 @@ def main():
     for kind in MARKS:
         files[f"{kind}-avatar"] = avatar(kind)
         files[f"{kind}-avatar-circular"] = avatar(kind, shape="circle")
+    for kind in ("ligadura", "iniciales"):
+        for mode in ("color", "negativo", "mono"):
+            files[f"arj-{kind}-simbolo-{mode}"] = arj_simbolo(kind, mode)
+            files[f"arj-{kind}-horizontal-{mode}"] = arj_horizontal(kind, mode)
+            files[f"arj-{kind}-vertical-{mode}"] = arj_vertical(kind, mode)
+            files[f"arj-{kind}-linea-{mode}"] = arj_linea(kind, mode)
+        files[f"arj-{kind}-avatar"] = arj_avatar(kind)
+        files[f"arj-{kind}-avatar-circular"] = arj_avatar(kind, shape="circle")
     files["punto-principal-con-respaldo"] = punto_principal(endorsed=True)
     files["r-horizontal-con-respaldo"] = r_horizontal(endorsed=True)
     files["r-insignia"] = r_insignia()

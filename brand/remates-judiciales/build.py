@@ -266,14 +266,15 @@ def arj(kind="ligadura"):
     y = 0 a y = 100, la línea de base); `bajo` es cuánto baja la J de la base.
     Roles: "fg" (azul), "acc" (color de acento), "rule" (filete fino).
 
-    ligadura:  la pata de la R es un trazo en color que cae y se une con el
-               gancho de la J: la R y la J quedan enlazadas en un solo gesto.
+    ligadura:  la A, en color, comparte el pie con la R; la pata de la R baja y
+               se convierte en el gancho de la J, de modo que R y J son un solo
+               trazo continuo. Resuelto primero a una tinta.
     iniciales: A, R y J en fila, separadas por filetes finos; la A va en color
                porque es la de «Abogados».
     """
     A, R, J = SERIF.glyph("A"), SERIF.glyph("R"), SERIF.glyph("J")
     if kind == "ligadura":
-        xj, xa = 760.0, -764.0   # la A queda apenas separada de la R, sin fundir los pies
+        xj, xa = 730.0, -732.0   # con xa = -732 el pie de la A termina justo donde empieza el de la R
         # R sin su pata: se quita lo que queda bajo la panza, sin tocar el pie del asta
         cutter = Path()
         pen = cutter.getPen()
@@ -283,20 +284,25 @@ def arj(kind="ligadura"):
             pen.lineTo(pt)
         pen.closePath()
         r_top = minus(R, cutter)
-        # Trazo de la pata: nace en la panza con el ancho de la pata original y
-        # llega a la cara del terminal del gancho de la J (medida en Pagella).
-        eu, el = (xj - 8.0, 107.0), (xj - 8.0, 192.0)
-        over = 14.0   # entra un poco bajo la J para que la unión no deje luz
+        # La pata nueva nace en la panza con el ancho y el ángulo de la pata
+        # original (53,5 grados) y llega al gancho de la J en el punto donde este
+        # toca fondo, con la misma dirección en cada borde, para que la curva
+        # siga sin quiebres. Puntos y tangentes medidos sobre la J de Pagella.
+        t0 = (0.595, 0.804)
+        cx = xj + 25.0
+        inner, t_in = (cx, 123.7), (0.944, 0.330)
+        outer, t_out = (cx, 195.2), (1.0, 0.0)
+        p0, q0 = (385.0, -352.0), (263.0, -352.0)
         leg = Path()
         pen = leg.getPen()
-        pen.moveTo((392, -352))
-        pen.curveTo((470, -250), (eu[0] - 160, eu[1] - 20), eu)
-        pen.lineTo((eu[0] + over, eu[1] + 8))
-        pen.lineTo((el[0] + over, el[1] - 4))
-        pen.lineTo(el)
-        pen.curveTo((el[0] - 220, el[1] - 22), (340, -240), (258, -352))
+        pen.moveTo(p0)
+        pen.curveTo((p0[0] + 300 * t0[0], p0[1] + 300 * t0[1]), (inner[0] - 150 * t_in[0], inner[1] - 150 * t_in[1]), inner)
+        pen.lineTo((cx + 6, inner[1] + 2)); pen.lineTo((cx + 6, outer[1])); pen.lineTo(outer)
+        pen.curveTo((outer[0] - 170 * t_out[0], outer[1] - 170 * t_out[1]), (q0[0] + 330 * t0[0], q0[1] + 330 * t0[1]), q0)
         pen.closePath()
-        parts = [(place(A, xa, 0), "fg"), (r_top, "fg"), (leg, "acc"), (place(J, xj, 0), "fg")]
+        # A la J se le quita el terminal del gancho: lo reemplaza la pata de la R
+        j_cut = minus(place(J, xj, 0), rrect(xj - 60, 40, 85, 300))
+        parts = [(place(A, xa, 0), "acc"), (union(r_top, leg, j_cut), "fg")]
     elif kind == "iniciales":
         gap = 210.0
         parts, x = [], 0.0
@@ -320,8 +326,8 @@ def _arj_add(art, c, parts, x=0.0, y=0.0, k=1.0):
 
 
 def _name_color(kind, c):
-    """En «iniciales», la palabra Abogados va en el color de su inicial."""
-    return c["acc"] if kind == "iniciales" else c["fg"]
+    """La palabra Abogados va en el mismo color que su inicial, la A."""
+    return c["acc"]
 
 
 def arj_simbolo(kind, mode="color", accent="verde"):

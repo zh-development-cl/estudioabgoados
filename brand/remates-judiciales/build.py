@@ -271,24 +271,25 @@ def outline(p, gap):
 
 def arj(kind="fila"):
     """Monograma ARJ en la serif de la familia, como las CC del estudio y la IC
-    de inversiones: letras superpuestas, con un espacio que las separa donde se
-    cruzan. Devuelve una lista de (path, rol) con alto 100; rol es "fg" o "acc".
+    de inversiones: la letra en color pasa por encima de las otras, sin bordes
+    ni espacios alrededor. Devuelve una lista de (path, rol) con alto 100; rol es
+    "fg" o "acc".
 
-    fila:   A, R y J en fila; la J en color baja de la línea.
-    centro: la R de martillo al centro, en color, con la A y la J detrás.
+    fila:   A, R y J en fila; la A y la R se tocan y la J en color cruza la R.
+    centro: la R de martillo al centro, en color, sobre la A y la J.
     """
-    gap = 16.0
     A = SERIF.glyph("A")
     J = SERIF.glyph("J")
     if kind == "fila":
-        r = place(SERIF.glyph("R"), 585, 0)
-        j = place(J, 1065, 60)
-        parts = [(minus(A, outline(r, gap)), "fg"), (minus(r, outline(j, gap)), "fg"), (j, "acc")]
+        # la R arranca donde termina el pie de la A, para que no se fundan
+        r = place(SERIF.glyph("R"), 712, 0)
+        j = place(J, 1170, 60)
+        parts = [(A, "fg"), (r, "fg"), (j, "acc")]
     elif kind == "centro":
         m = mark_r(692.0, parts=True)
         rm = place(union(m["letter"], m["head"]), 22 + 430, -689)
         j = place(J, 905, 120)
-        parts = [(minus(A, outline(rm, gap)), "fg"), (rm, "acc"), (minus(j, outline(rm, gap)), "fg")]
+        parts = [(A, "fg"), (j, "fg"), (rm, "acc")]
     else:
         raise ValueError(kind)
     x0, y0, x1, y1 = bbox([p for p, _ in parts])

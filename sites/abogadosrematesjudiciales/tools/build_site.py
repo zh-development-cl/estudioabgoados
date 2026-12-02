@@ -18,7 +18,7 @@ INTRO = json.load(open(os.path.join(HERE, "intro-parts.json"), encoding="utf-8")
 PLAN = open(os.path.join(HERE, "plan.svg"), encoding="utf-8").read()
 TODAY = date.today().isoformat()
 D = CFG["dominio"]
-ASSET_V = "1"   # súbelo al cambiar CSS o JS para renovar la caché
+ASSET_V = "2"   # súbelo al cambiar CSS o JS para renovar la caché
 
 # ------------------------------------------------------------------ íconos
 
@@ -84,9 +84,9 @@ def head(title, desc, path, jsonld, og_type="website"):
 def intro_html():
     return f"""<div class="intro" aria-hidden="true">
   <div class="half top"></div><div class="half bot"></div>
-  <div class="seam"></div><div class="ring"></div>
-  <div class="stage"><svg viewBox="{INTRO['viewBox']}"><g class="mark"><path class="letter" d="{INTRO['letter']}"/><path class="head" d="{INTRO['head']}"/></g></svg></div>
-  <div class="word"><b>Remates Judiciales</b><span>ABOGADOS</span></div>
+  <div class="seam"></div>
+  <div class="stage" style="--base:{INTRO['base']}%"><svg viewBox="{INTRO['viewBox']}"><path class="a" d="{INTRO['a']}"/><path class="rj" d="{INTRO['rj']}"/></svg></div>
+  <div class="word"><b>Abogados</b> Remates Judiciales</div>
   <div class="skip-hint">Toque para saltar</div>
 </div>"""
 
@@ -101,8 +101,8 @@ def header():
 <header class="site-head">
   <div class="wrap bar">
     <a class="brand" href="/" aria-label="{esc(CFG['nombre'])}, inicio">
-      <img class="neg" src="/assets/img/logo-horizontal-negativo.svg" alt="" width="214" height="78">
-      <img class="pos" src="/assets/img/logo-horizontal.svg" alt="" width="214" height="78">
+      <img class="neg" src="/assets/img/logo-horizontal-negativo.svg" alt="" width="304" height="60">
+      <img class="pos" src="/assets/img/logo-horizontal.svg" alt="" width="304" height="60">
     </a>
     <nav class="nav" id="menu" aria-label="Principal">{links}<a class="btn" href="/#contacto">Contacto</a></nav>
     <button class="menu-btn" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span><span></span></button>
@@ -116,7 +116,7 @@ def footer():
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <img src="/assets/img/logo-horizontal-negativo.svg" alt="{esc(CFG['nombre'])}" width="220" height="80" loading="lazy">
+        <img src="/assets/img/logo-horizontal-negativo.svg" alt="{esc(CFG['nombre'])}" width="284" height="56" loading="lazy">
         <p>Abogados especialistas en remates judiciales de inmuebles en Chile. Asesoría legal desde la revisión del expediente hasta la entrega de la propiedad.</p>
       </div>
       <div><h2 class="fh">Servicios</h2><ul>
@@ -263,7 +263,7 @@ def org_jsonld():
         "@type": "LegalService",
         "@id": D + "/#organizacion",
         "name": CFG["nombre"],
-        "alternateName": CFG["nombre_corto"],
+        "alternateName": ["ARJ", CFG["nombre_corto"]],
         "url": D + "/",
         "logo": D + "/icon-512.png",
         "image": D + "/assets/img/og.png",
@@ -369,7 +369,7 @@ def home():
 
 <section class="sec dark on-dark" aria-labelledby="confianza-t">
   <div class="wrap trust">
-    <div class="seal reveal"><img src="/assets/img/sello-negativo.svg" alt="" width="360" height="360" loading="lazy"></div>
+    <div class="seal reveal"><img src="/assets/img/simbolo-negativo.svg" alt="" width="258" height="133" loading="lazy"></div>
     <div>
       <p class="kicker reveal">Transparencia</p>
       <h2 id="confianza-t" class="reveal" style="--i:1">Remates claros, de principio a fin.</h2>

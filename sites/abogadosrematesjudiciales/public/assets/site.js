@@ -8,14 +8,6 @@
   const markReady = () => { if (!root.classList.contains('ready')) root.classList.add('ready'); };
 
   if (intro && root.classList.contains('play-intro')) {
-    // El golpe del martillo cae en el centro de la cabeza: la línea y la onda nacen ahí
-    const head = intro.querySelector('.head');
-    const placeImpact = () => {
-      const r = head.getBoundingClientRect();
-      const x = ((r.left + r.width / 2) / window.innerWidth) * 100;
-      intro.style.setProperty('--ix', x.toFixed(2) + '%');
-    };
-    requestAnimationFrame(placeImpact);
     let done = false;
     const finish = () => {
       if (done) return; done = true;

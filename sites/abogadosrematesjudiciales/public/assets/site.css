@@ -85,7 +85,7 @@ h3 { font-size: clamp(22px, 2.2vw, 27px); line-height: 1.2; }
   transition: background .5s var(--ease), box-shadow .5s var(--ease), color .5s var(--ease), transform .5s var(--ease);
 }
 .site-head .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 92px; transition: height .5s var(--ease); }
-.brand { display: block; width: 214px; flex: none; position: relative; }
+.brand { display: block; width: 304px; flex: none; position: relative; }
 .brand img { width: 100%; height: auto; transition: opacity .4s var(--ease); }
 .brand .neg { position: absolute; inset: 0; }
 .brand .pos { opacity: 0; }
@@ -215,9 +215,9 @@ section { position: relative; }
 
 /* transparencia */
 .trust { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(40px, 7vw, 110px); align-items: center; }
-.trust .seal { width: min(360px, 80%); margin: 0 auto; opacity: .95; overflow: hidden; border-radius: 50%; }
-.trust .seal img { width: 100%; animation: spin 80s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.trust .seal { width: min(380px, 82%); aspect-ratio: 1; margin: 0 auto; border: 1px solid var(--line-d); border-radius: 50%; display: grid; place-items: center; position: relative; }
+.trust .seal::after { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(92, 194, 174, .35); border-radius: 50%; }
+.trust .seal img { width: 58%; height: auto; margin-top: 6%; }
 .pledges { margin: 36px 0 0; padding: 0; list-style: none; }
 .pledges li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 16px; padding: 22px 0; border-top: 1px solid var(--line-d); }
 .pledges svg { width: 22px; height: 22px; color: var(--acc-l); margin-top: 3px; }
@@ -301,7 +301,7 @@ form.lead-form { background: var(--white); padding: clamp(28px, 4vw, 48px); colo
 /* pie */
 .site-foot { background: var(--navy-d); color: #A9AEC6; padding: 72px 0 36px; font-size: 14px; }
 .foot-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 40px; padding-bottom: 48px; border-bottom: 1px solid var(--line-d); }
-.foot-grid img { width: 220px; margin-bottom: 22px; }
+.foot-grid img { width: 284px; margin-bottom: 22px; }
 .foot-grid .fh { margin: 0 0 16px; color: var(--white); font: 600 11.5px/1.4 var(--sans); letter-spacing: .18em; text-transform: uppercase; }
 .foot-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .foot-grid a { text-decoration: none; color: #C3C7DA; }
@@ -360,34 +360,23 @@ html.play-intro body { overflow: hidden; }
 .intro .half { position: absolute; left: 0; right: 0; height: 50.2%; background: var(--navy-d); will-change: transform; }
 .intro .top { top: 0; }
 .intro .bot { bottom: 0; }
-.intro .stage { position: absolute; left: 50%; top: 50%; width: clamp(96px, 13vw, 150px); transform: translate(-50%, -100%); }
-.intro .stage svg { width: 100%; height: auto; overflow: visible; }
-.intro .stage svg { clip-path: inset(0 0 100% 0); animation: i-reveal .7s var(--ease-out) .15s forwards, i-squash .45s 1.3s var(--ease); transform-origin: 50% 100%; }
-.intro .letter, .intro .head { fill: #fff; }
-/* La R completa es el martillo: se echa atrás desde lo alto del asta y golpea la línea de base */
-.intro .mark { transform-box: fill-box; transform-origin: 22.5% 0%; animation: i-swing .78s .78s both; }
-.intro .seam { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--acc-l); transform: scaleX(0); transform-origin: var(--ix, 50%) 50%; animation: i-seam .8s 1.33s var(--ease-out) forwards; }
-.intro .ring { position: absolute; top: 50%; left: var(--ix, 50%); width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 1.5px solid var(--acc-l); border-radius: 50%; opacity: 0; animation: i-ring .9s 1.33s var(--ease-out) forwards; }
-.intro .word { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 22px); color: #fff; text-align: center; white-space: nowrap; opacity: 0; animation: i-word .7s 1.45s var(--ease-out) forwards; }
-.intro .word b { display: block; font: 400 clamp(22px, 2.6vw, 30px)/1.1 var(--serif); font-variant: small-caps; letter-spacing: .06em; }
-.intro .word span { display: block; margin-top: 10px; font: 500 11px/1 var(--sans); letter-spacing: .5em; color: #A9AEC6; padding-left: .5em; }
+.intro .stage { position: absolute; left: 50%; top: 50%; width: clamp(200px, 26vw, 350px); transform: translate(-50%, calc(-1 * var(--base, 78%))); }
+.intro .stage svg { width: 100%; height: auto; overflow: visible; display: block; }
+/* La A de Abogados sube; después el trazo R–J se escribe de izquierda a derecha */
+.intro .a { fill: var(--acc-l); opacity: 0; transform: translateY(14%); animation: i-a .7s var(--ease-out) .15s forwards; }
+.intro .rj { fill: #fff; clip-path: inset(-5% 100% -5% 0); animation: i-write 1.05s cubic-bezier(.5, 0, .2, 1) .5s forwards; }
+.intro .seam { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--acc-l); transform: scaleX(0); transform-origin: 50% 50%; animation: i-seam .85s 1.4s var(--ease-out) forwards; }
+.intro .word { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 46px); color: #fff; text-align: center; white-space: nowrap; opacity: 0; animation: i-word .7s 1.55s var(--ease-out) forwards; font: 400 clamp(17px, 2.1vw, 25px)/1.1 var(--serif); font-variant: small-caps; letter-spacing: .14em; }
+.intro .word b { font-weight: 400; color: var(--acc-l); }
 .intro .skip-hint { position: absolute; right: 24px; bottom: 22px; color: #8D93B0; font: 500 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; opacity: 0; animation: i-fade .5s .6s forwards; }
-html.intro-out .intro .stage, html.intro-out .intro .word, html.intro-out .intro .skip-hint, html.intro-out .intro .ring { opacity: 0 !important; transition: opacity .25s; }
+html.intro-out .intro .stage, html.intro-out .intro .word, html.intro-out .intro .skip-hint { opacity: 0 !important; transition: opacity .25s; }
 html.intro-out .intro .top { transform: translateY(-101%); transition: transform 1s var(--ease-out) .12s; }
 html.intro-out .intro .bot { transform: translateY(101%); transition: transform 1s var(--ease-out) .12s; }
 html.intro-out .intro .seam { opacity: 0; transition: opacity .5s .55s; }
-@keyframes i-reveal { to { clip-path: inset(-40% -40% -10% -40%); } }
-@keyframes i-swing {
-  0% { transform: rotate(0); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-  44% { transform: rotate(15deg); animation-timing-function: cubic-bezier(.75, 0, 1, .55); }
-  68% { transform: rotate(0); animation-timing-function: var(--ease); }
-  82% { transform: rotate(-1.6deg); }
-  100% { transform: rotate(0); }
-}
-@keyframes i-squash { 0% { transform: none; } 30% { transform: scale(1.025, .96); } 100% { transform: none; } }
+@keyframes i-a { to { opacity: 1; transform: none; } }
+@keyframes i-write { to { clip-path: inset(-5% -2% -5% 0); } }
 @keyframes i-seam { to { transform: scaleX(1); } }
-@keyframes i-ring { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(5.5); } }
-@keyframes i-word { to { opacity: 1; transform: translate(-50%, 34px); } }
+@keyframes i-word { to { opacity: 1; transform: translate(-50%, 58px); } }
 @keyframes i-fade { to { opacity: 1; } }
 
 /* ---------- responsive ---------- */
@@ -414,7 +403,11 @@ html.intro-out .intro .seam { opacity: 0; transition: opacity .5s .55s; }
   .service { grid-template-columns: 56px minmax(0, 1fr); }
   .service p { grid-column: 2; }
 }
-@media (max-width: 860px) {
+@media (max-width: 1180px) {
+  .brand { width: 236px; }
+  .nav { gap: 20px; }
+}
+@media (max-width: 1000px) {
   .nav { position: fixed; inset: 0; background: var(--navy-d); flex-direction: column; justify-content: center; gap: 26px; transform: translateY(-100%); transition: transform .7s var(--ease-out); color: var(--white); }
   .nav a:not(.btn) { font: 400 30px/1.2 var(--serif); letter-spacing: 0; opacity: 1; }
   .nav.open { transform: none; }
@@ -423,7 +416,7 @@ html.intro-out .intro .seam { opacity: 0; transition: opacity .5s .55s; }
   .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
   .menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
   .menu-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
-  .brand { width: 176px; z-index: 60; }
+  .brand { width: 232px; z-index: 60; }
   .site-head .bar { height: 78px; }
 }
 @media (max-width: 640px) {

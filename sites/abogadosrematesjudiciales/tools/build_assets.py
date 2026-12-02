@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(SITE))
 sys.path.insert(0, os.path.join(ROOT, "brand", "remates-judiciales"))
 
 import build as brand  # noqa: E402
-from build import NAVY, bbox, d_of, minus, place, rrect, union  # noqa: E402
+from build import NAVY, d_of  # noqa: E402
 
 PUB = os.path.join(SITE, "public")
 IMG = os.path.join(PUB, "assets", "img")
@@ -32,50 +32,43 @@ def write(path, text):
         fh.write(text)
 
 
-def mark_parts():
-    """La R de martillo separada en letra y cabeza del martillo (alto 100)."""
-    m = brand.mark_r(100.0, parts=True)
-    return m["letter"], m["head"], m["w"], m["h"]
-
-
-def svg_doc(view, body, title=None, extra=""):
-    t = f"<title>{title}</title>" if title else ""
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}"{extra}>{t}{body}</svg>')
+KIND = "ligadura"   # monograma elegido por el cliente: ARJ enlazado
 
 
 def build_logos():
     files = {
-        "logo-horizontal.svg": brand.r_horizontal("color"),
-        "logo-horizontal-negativo.svg": brand.r_horizontal("negativo"),
-        "logo-vertical.svg": brand.r_vertical("color"),
-        "simbolo.svg": brand.symbol("r", "color"),
-        "simbolo-negativo.svg": brand.symbol("r", "negativo"),
-        "sello.svg": brand.r_sello("color"),
-        "sello-negativo.svg": brand.r_sello("negativo"),
+        "logo-horizontal.svg": brand.arj_horizontal(KIND, "color"),
+        "logo-horizontal-negativo.svg": brand.arj_horizontal(KIND, "negativo"),
+        "logo-vertical.svg": brand.arj_vertical(KIND, "color"),
+        "logo-linea.svg": brand.arj_linea(KIND, "color"),
+        "simbolo.svg": brand.arj_simbolo(KIND, "color"),
+        "simbolo-negativo.svg": brand.arj_simbolo(KIND, "negativo"),
     }
+    for old in ("sello.svg", "sello-negativo.svg"):
+        if os.path.exists(os.path.join(IMG, old)):
+            os.remove(os.path.join(IMG, old))
     for name, content in files.items():
         write(os.path.join(IMG, name), content)
 
 
 def build_intro():
-    """Piezas para la animación: letra y cabeza por separado, con el mismo
-    viewBox, más la línea base que se abre con el golpe."""
-    letter, head, w, h = mark_parts()
+    """Piezas para la animación de entrada: la A y el trazo R–J por separado,
+    con el mismo viewBox, y a qué altura queda la línea de base."""
+    parts, w, depth = brand.arj(KIND)
+    by_role = {rol: d_of(p) for p, rol in parts}
     data = {
-        "viewBox": f"-4 -4 {w + 8:.2f} {h + 8:.2f}",
-        "letter": d_of(letter),
-        "head": d_of(head),
-        "w": round(w, 2),
-        "h": round(h, 2),
-        # punto de impacto: centro de la cabeza sobre la base
-        "impact": [round((bbox([head])[0] + bbox([head])[2]) / 2, 2), round(bbox([head])[3], 2)],
+        "viewBox": f"-2 -2 {w + 4:.2f} {100 + depth + 4:.2f}",
+        "a": by_role["acc"],
+        "rj": by_role["fg"],
+        # porcentaje del alto del dibujo en que está la línea de base
+        "base": round((100 + 2) / (100 + depth + 4) * 100, 2),
     }
     write(os.path.join(SITE, "tools", "intro-parts.json"), json.dumps(data))
     return data
 
 
 def build_icons():
-    fav = brand.avatar("r")
+    fav = brand.arj_avatar(KIND)
     write(os.path.join(PUB, "favicon.svg"), fav)
     write(os.path.join(IMG, "avatar.svg"), fav)
     return fav
@@ -124,14 +117,13 @@ def build_plan():
 def rasterize():
     """PNG para íconos y la imagen de redes sociales, con Chromium."""
     fav = open(os.path.join(PUB, "favicon.svg"), encoding="utf-8").read()
-    logo_neg = brand.r_horizontal("negativo")
-    sello = brand.r_sello("negativo")
+    logo_neg = brand.arj_horizontal(KIND, "negativo")
     og = f"""<!doctype html><html><head><meta charset="utf-8"><style>
     @font-face{{font-family:M;src:url(file://{PUB}/assets/fonts/montserrat-500.woff2)}}
-    body{{margin:0;width:1200px;height:630px;background:{NAVY};display:flex;align-items:center;justify-content:space-between;padding:0 96px;box-sizing:border-box;font-family:M}}
-    .l{{width:640px}} .s{{width:250px;opacity:.95}} .k{{position:absolute;left:96px;bottom:70px;color:#C9CDDD;letter-spacing:.32em;font-size:17px}}
-    .bar{{position:absolute;left:96px;bottom:110px;width:60px;height:3px;background:{ACC_L}}}
-    </style></head><body><div class="l">{logo_neg}</div><div class="s">{sello}</div>
+    body{{margin:0;width:1200px;height:630px;background:{NAVY};display:grid;place-items:center;font-family:M}}
+    .l{{width:820px;margin-top:-30px}} .k{{position:absolute;left:0;right:0;bottom:64px;text-align:center;color:#C9CDDD;letter-spacing:.32em;font-size:17px}}
+    .bar{{position:absolute;left:570px;bottom:104px;width:60px;height:3px;background:{ACC_L}}}
+    </style></head><body><div class="l">{logo_neg}</div>
     <div class="bar"></div><div class="k">SANTIAGO · CHILE</div></body></html>"""
     jobs = [
         ("og.png", og, 1200, 630),

@@ -83,4 +83,5 @@ La versión de prueba queda en https://abogadosrematesjudiciales.zhdevelopment.w
 - Correo que recibe los avisos de contacto.
 - Textos del equipo, fotos de cada persona y cifras que quieran mostrar.
 - Respuestas de las preguntas frecuentes y la guía: son generales y deben revisarlas los abogados.
-- Concepto de logo elegido. El sitio usa la R de martillo; para cambiarlo basta regenerar con `npm run build`.
+- Logo: el cliente eligió el monograma ARJ enlazado (`KIND = "ligadura"` en `tools/build_assets.py`).
+- La marca siempre se escribe completa: «Abogados Remates Judiciales».

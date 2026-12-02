@@ -15,7 +15,7 @@ import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
-from pathops import Path, PathOp, op
+from pathops import LineCap, LineJoin, Path, PathOp, op
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -258,6 +258,116 @@ def mark_punto(height=100.0):
     x0, y0, x1, y1 = bbox([letter, dot])
     letter, dot = place(letter, -x0, -y0), place(dot, -x0, -y0)
     return {"main": letter, "accent": dot, "w": x1 - x0, "h": y1 - y0}
+
+
+def outline(p, gap):
+    """El contorno de `p` engrosado `gap` hacia afuera (para recortar superposiciones)."""
+    st = Path()
+    p.draw(st.getPen())
+    st.stroke(gap * 2, LineCap.ROUND_CAP, LineJoin.ROUND_JOIN, 4)
+    st.convertConicsToQuads()
+    return union(st, p)
+
+
+def arj(kind="fila"):
+    """Monograma ARJ en la serif de la familia, como las CC del estudio y la IC
+    de inversiones: letras superpuestas, con un espacio que las separa donde se
+    cruzan. Devuelve una lista de (path, rol) con alto 100; rol es "fg" o "acc".
+
+    fila:   A, R y J en fila; la J en color baja de la línea.
+    centro: la R de martillo al centro, en color, con la A y la J detrás.
+    """
+    gap = 16.0
+    A = SERIF.glyph("A")
+    J = SERIF.glyph("J")
+    if kind == "fila":
+        r = place(SERIF.glyph("R"), 585, 0)
+        j = place(J, 1065, 60)
+        parts = [(minus(A, outline(r, gap)), "fg"), (minus(r, outline(j, gap)), "fg"), (j, "acc")]
+    elif kind == "centro":
+        m = mark_r(692.0, parts=True)
+        rm = place(union(m["letter"], m["head"]), 22 + 430, -689)
+        j = place(J, 905, 120)
+        parts = [(minus(A, outline(rm, gap)), "fg"), (rm, "acc"), (minus(j, outline(rm, gap)), "fg")]
+    else:
+        raise ValueError(kind)
+    x0, y0, x1, y1 = bbox([p for p, _ in parts])
+    s = 100.0 / (y1 - y0)
+    return [(place(p, -x0 * s, -y0 * s, s), rol) for p, rol in parts], (x1 - x0) * s
+
+
+def arj_simbolo(kind, mode="color", accent="verde"):
+    c = palette(mode, accent)
+    parts, _ = arj(kind)
+    art = Art()
+    for p, rol in parts:
+        art.add(p, c[rol])
+    return art.svg(pad=2, title="ARJ")
+
+
+def arj_horizontal(kind, mode="color", accent="verde"):
+    """Monograma, línea divisoria y el nombre completo en dos líneas del mismo
+    tamaño: «Abogados» y «Remates Judiciales»."""
+    c = palette(mode, accent)
+    parts, w = arj(kind)
+    k = 1.5
+    art = Art()
+    for p, rol in parts:
+        art.add(place(p, 0, 0, k), c[rol])
+    mw, mh = w * k, 100 * k
+    x_rule = mw + 26
+    art.add(rrect(x_rule, 6, 1.4, mh - 12), c["rule"])
+    x = x_rule + 26
+    l1, _ = SERIF.text("Abogados", 60, x, mh * 0.40, 0.05, smcp=True)
+    l2, _ = SERIF.text("Remates Judiciales", 60, x, mh * 0.40 + 60, 0.05, smcp=True)
+    art.add(l1, c["fg"]); art.add(l2, c["fg"])
+    art.add(rrect(x + 2, mh * 0.40 + 60 + 22, 40, 2.6), c["acc"])
+    return art.svg(pad=3)
+
+
+def arj_linea(kind, mode="color", accent="verde"):
+    """Monograma y el nombre en una línea, para encabezados angostos."""
+    c = palette(mode, accent)
+    parts, w = arj(kind)
+    art = Art()
+    for p, rol in parts:
+        art.add(p, c[rol])
+    art.add(rrect(w + 20, 8, 1.2, 84), c["rule"])
+    t, _ = SERIF.text("Abogados Remates Judiciales", 40, w + 42, 64, 0.05, smcp=True)
+    art.add(t, c["fg"])
+    return art.svg(pad=3)
+
+
+def arj_vertical(kind, mode="color", accent="verde"):
+    c = palette(mode, accent)
+    parts, w = arj(kind)
+    k = 1.25
+    size = 46.0
+    tw = SERIF.width("Remates Judiciales", size, 0.06, smcp=True)
+    cx = tw / 2
+    art = Art()
+    for p, rol in parts:
+        art.add(place(p, cx - w * k / 2, 0, k), c[rol])
+    y = 100 * k + 70
+    t1, _ = SERIF.text("Abogados", size, cx, y, 0.06, "middle", smcp=True)
+    t2, _ = SERIF.text("Remates Judiciales", size, cx, y + 50, 0.06, "middle", smcp=True)
+    art.add(t1, c["fg"]); art.add(t2, c["fg"])
+    art.add(rrect(cx - 20, y + 74, 40, 2.6), c["acc"])
+    return art.svg(pad=3)
+
+
+def arj_avatar(kind, accent="verde", shape="square"):
+    c = palette("negativo", accent)
+    side = 200.0
+    parts, w = arj(kind)
+    k = 0.92 if kind == "fila" else 0.95
+    x = (side - w * k) / 2
+    y = (side - 100 * k) / 2 - (6 if kind == "fila" else 4)
+    art = Art()
+    art.add(circle(side / 2, side / 2, side / 2) if shape == "circle" else rrect(0, 0, side, side, 44), c["bg"])
+    for p, rol in parts:
+        art.add(place(p, x, y, k), c[rol])
+    return art.svg(box=(0, 0, side, side), title="ARJ")
 
 
 MARKS = {"punto": mark_punto, "r": mark_r}

@@ -72,7 +72,7 @@ def head(title, desc, path, jsonld, og_type="website"):
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#222B53">
+<meta name="theme-color" content="#1A2142">
 <meta property="og:type" content="{og_type}">
 <meta property="og:locale" content="es_CL">
 <meta property="og:site_name" content="{esc(CFG['nombre'])}">

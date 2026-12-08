@@ -101,7 +101,6 @@ def intro_html():
   <div class="half top"></div><div class="half bot"></div>
   <div class="stage" style="--base:{INTRO['base']}%"><svg viewBox="{INTRO['viewBox']}"><path class="a" d="{INTRO['a']}"/><path class="rj" d="{INTRO['rj']}"/></svg></div>
   <div class="word"><b>Abogados</b> Remates Judiciales</div>
-  <div class="skip-hint">Toque para saltar</div>
 </div>"""
 
 

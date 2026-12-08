@@ -319,14 +319,12 @@ html.play-intro body { overflow: hidden; }
 .intro .rj { fill: #fff; clip-path: inset(-5% 100% -5% 0); animation: i-write 1.05s cubic-bezier(.5, 0, .2, 1) .5s forwards; }
 .intro .word { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 60px); color: #fff; text-align: center; white-space: nowrap; opacity: 0; animation: i-word .7s 1.4s var(--ease-out) forwards; font: 400 clamp(15px, 2.1vw, 25px)/1.1 var(--serif); font-variant: small-caps; letter-spacing: .12em; }
 .intro .word b { font-weight: 400; color: var(--acc-l); }
-.intro .skip-hint { position: absolute; right: 24px; bottom: 22px; color: #8D93B0; font: 500 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; opacity: 0; animation: i-fade .5s .6s forwards; }
-html.intro-out .intro .stage, html.intro-out .intro .word, html.intro-out .intro .skip-hint { opacity: 0 !important; transition: opacity .25s; }
+html.intro-out .intro .stage, html.intro-out .intro .word { opacity: 0 !important; transition: opacity .25s; }
 html.intro-out .intro .top { transform: translateY(-101%); transition: transform 1s var(--ease-out) .12s; }
 html.intro-out .intro .bot { transform: translateY(101%); transition: transform 1s var(--ease-out) .12s; }
 @keyframes i-a { to { opacity: 1; transform: none; } }
 @keyframes i-write { to { clip-path: inset(-5% -2% -5% 0); } }
 @keyframes i-word { to { opacity: 1; transform: translate(-50%, 74px); } }
-@keyframes i-fade { to { opacity: 1; } }
 
 /* ---------- efectos solo con mouse ---------- */
 @media (hover: hover) {

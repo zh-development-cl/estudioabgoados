@@ -120,6 +120,13 @@ def pic(name, sizes, alt="", lazy=True):
             f'/assets/fotos/{name}-{big}.webp {big}w" sizes="{sizes}" width="{big}" height="{h}" alt="{esc(alt)}"{load}>')
 
 
+def tall_pic(name, sizes_mobile):
+    """Foto lateral: recorte vertical 4:5 en escritorio y la foto horizontal en pantallas angostas."""
+    return (f'<picture><source media="(min-width: 1021px)" srcset="/assets/fotos/{name}-v-560.webp 560w, '
+            f'/assets/fotos/{name}-v-1000.webp 1000w" sizes="480px" width="1000" height="1250">'
+            f'{pic(name, sizes_mobile)}</picture>')
+
+
 def header():
     links = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
     mlinks = "".join(f'<a class="item" href="{h}">{t}</a>' for h, t in NAV)
@@ -356,7 +363,7 @@ def home():
 
 <section class="sec" id="estudio" aria-labelledby="estudio-t">
   <div class="wrap about">
-    <figure class="photo reveal">{pic("sala", "(max-width: 1020px) 92vw, 540px")}</figure>
+    <figure class="photo reveal">{tall_pic("sala", "92vw")}</figure>
     <div>
       <p class="kicker reveal">El estudio</p>
       <h2 id="estudio-t" class="reveal" style="--i:1">Abogados dedicados a los remates judiciales.</h2>
@@ -421,7 +428,7 @@ def home():
 
 <section class="sec dark on-dark" aria-labelledby="confianza-t">
   <div class="wrap trust">
-    <figure class="photo reveal">{pic("llaves", "(max-width: 1020px) 92vw, 500px")}</figure>
+    <figure class="photo reveal">{tall_pic("llaves", "92vw")}</figure>
     <div>
       <p class="kicker reveal">Transparencia</p>
       <h2 id="confianza-t" class="reveal" style="--i:1">Remates claros, de principio a fin.</h2>

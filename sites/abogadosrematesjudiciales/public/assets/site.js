@@ -117,18 +117,79 @@
     if (!el) return;
     e.preventDefault();
     history.pushState(null, '', url.hash);
-    requestAnimationFrame(() => glideTo(el));
+    // desde el menú del teléfono: primero se cierra el menú y después se desliza
+    if (a.closest('.mnav') && !reduce) setTimeout(() => glideTo(el), 320);
+    else requestAnimationFrame(() => glideTo(el));
   });
 
   /* ---------- aparición al hacer scroll ---------- */
   const targets = document.querySelectorAll('.reveal, .steps');
   if ('IntersectionObserver' in window && !reduce) {
     const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        // Si el bloque trae una foto que aún no carga, se espera a que esté lista
+        // (máximo 1,2 s): si no, la animación descubre un cuadro vacío.
+        const img = e.target.querySelector('img');
+        const show = () => e.target.classList.add('in');
+        if (!img || (img.complete && img.naturalWidth)) { show(); return; }
+        img.loading = 'eager';
+        let done = false;
+        const go = () => { if (!done) { done = true; requestAnimationFrame(show); } };
+        (img.decode ? img.decode() : Promise.reject()).then(go, () => img.addEventListener('load', go, { once: true }));
+        setTimeout(go, 1200);
+      });
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
+    // las fotos empiezan a cargar bastante antes de llegar a ellas
+    const pre = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; }); pre.unobserve(e.target); }
+    }), { rootMargin: '900px 0px 900px 0px' });
+    document.querySelectorAll('.photo, .who article, .band').forEach(t => pre.observe(t));
     targets.forEach(t => io.observe(t));
   } else {
     targets.forEach(t => t.classList.add('in'));
+  }
+
+  /* ---------- preguntas frecuentes: abrir y cerrar con suavidad ---------- */
+  // <details> abre de golpe; aquí se anima la altura de la respuesta y se deja
+  // abierta una sola pregunta a la vez.
+  const faqs = [...document.querySelectorAll('.faq-list details')];
+  const setOpen = (d, open) => {
+    const ans = d.querySelector('.ans');
+    if (reduce || !ans.animate) { d.open = open; return; }
+    if (d._anim) d._anim.cancel();
+    const start = d.open ? ans.offsetHeight : 0;
+    if (open) d.open = true;
+    const end = open ? ans.scrollHeight : 0;
+    const a = ans.animate(
+      [{ height: start + 'px', opacity: open ? 0 : 1 }, { height: end + 'px', opacity: open ? 1 : 0 }],
+      { duration: open ? 520 : 380, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+    d._anim = a;
+    a.onfinish = () => { d._anim = null; if (!open) d.open = false; };
+  };
+  faqs.forEach(d => d.querySelector('summary').addEventListener('click', e => {
+    e.preventDefault();
+    const open = !d.open || !!(d._anim && d._closing);
+    d._closing = !open;
+    if (open) faqs.forEach(o => { if (o !== d && o.open) { o._closing = true; setOpen(o, false); } });
+    setOpen(d, open);
+  }));
+
+  /* ---------- franja de la cita: la foto se mueve un poco más lento que la página ---------- */
+  const band = document.querySelector('.band');
+  const bandImg = band && band.querySelector('.bg img');
+  if (bandImg && !reduce) {
+    let ticking = false;
+    const par = () => {
+      ticking = false;
+      const r = band.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      const k = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight; // de -1 a 1 aprox.
+      bandImg.style.setProperty('--par', (k * -42).toFixed(1) + 'px');
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(par); } }, { passive: true });
+    par();
   }
 
   /* ---------- índice de la guía ---------- */

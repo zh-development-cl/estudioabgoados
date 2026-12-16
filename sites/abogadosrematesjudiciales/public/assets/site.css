@@ -344,8 +344,34 @@ html.intro-out .intro .bot { transform: translateY(101%); transition: transform 
 @media (hover: hover) {
   .service:hover::before { transform: scaleX(1); }
   .who article:hover { transform: translateY(-6px); box-shadow: 0 26px 50px -30px rgba(23, 28, 54, .4); }
-  .who article:hover .ph img { transform: scale(1.05); }
+  .who article:hover .ph img, .who article.reveal.in:hover .ph img { transform: scale(1.05); }
 }
+
+/* ---------- detalles de movimiento ---------- */
+/* la línea del antetítulo se dibuja cuando la sección aparece */
+.kicker.reveal::before { transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease-out) .25s; }
+.kicker.reveal.in::before { transform: none; }
+/* fotos laterales: el bloque verde entra y la foto se descubre de abajo hacia arriba */
+.photo.reveal { opacity: 1; transform: none; }
+.photo.reveal picture, .photo.reveal > img { clip-path: inset(100% 0 0 0); transition: clip-path 1.4s var(--ease-out) .1s; }
+.photo.reveal img { transform: scale(1.12); transition: transform 2s var(--ease-out) .1s; }
+.photo.reveal::before { transform: scale(0); transform-origin: left bottom; transition: transform 1s var(--ease-out) .55s; }
+.photo.reveal.in picture, .photo.reveal.in > img { clip-path: inset(0 0 0 0); }
+.photo.reveal.in img { transform: none; }
+.photo.reveal.in::before { transform: none; }
+/* cifras de la portada: entran una tras otra */
+.ready .hero-strip.rise { animation-duration: .8s; }
+.hero-strip .stat { opacity: 0; transform: translateY(16px); }
+.ready .hero-strip .stat { animation: rise 1s var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 140ms + 620ms); }
+/* preguntas frecuentes: la respuesta se abre y cierra con altura animada (site.js) */
+.faq-list .ans { overflow: hidden; }
+.faq-list summary { transition: color .3s var(--ease); }
+.faq-list summary:hover { color: var(--acc); }
+/* franja de la cita: leve desplazamiento de la foto al bajar (site.js) */
+.band .bg img { will-change: transform; transform: translate3d(0, var(--par, 0px), 0) scale(1.12); }
+/* tarjetas «para quién»: la foto se descubre al aparecer */
+.who article.reveal .ph img { transform: scale(1.1); transition: transform 1.6s var(--ease-out) .15s; }
+.who article.reveal.in .ph img { transform: none; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1180px) {
@@ -408,6 +434,7 @@ html.intro-out .intro .bot { transform: translateY(101%); transition: transform 
   .risk:first-child { border-top: 0; }
   .risk .n { margin-bottom: 14px; }
   .photo::before { left: -10px; bottom: -10px; }
+  .reveal { transform: translateY(20px); }
   .fgrid { grid-template-columns: 1fr; }
   .form-foot .btn { width: 100%; }
   .faq-list .ans { padding-right: 0; }
@@ -418,6 +445,9 @@ html.intro-out .intro .bot { transform: translateY(101%); transition: transform 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
   .reveal, .rise { opacity: 1 !important; transform: none !important; }
+  .photo.reveal picture, .photo.reveal > img { clip-path: none !important; }
+  .photo.reveal img, .photo.reveal::before, .kicker.reveal::before, .who .ph img, .band .bg img { transform: none !important; }
+  .hero-strip .stat { opacity: 1 !important; transform: none !important; }
 }
 @media print {
   .site-head, .mnav, .wa, .intro { display: none !important; }

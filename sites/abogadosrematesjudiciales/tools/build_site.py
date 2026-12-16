@@ -344,9 +344,9 @@ def home():
         f'<article class="person reveal" style="--i:{i}"><div class="ini" aria-hidden="true">{ini}</div><h3>{esc(n)}</h3><p class="role">{esc(r)}</p><p>{esc(b)}</p></article>'
         for i, (ini, n, r, b) in enumerate(TEAM))
     n_int = int(N.replace(".", ""))
-    stats = (f'<div class="stat"><b><span class="count" data-to="{n_int}">+{N}</span></b><span>remates judiciales tramitados</span></div>'
-             '<div class="stat"><b>Todo Chile</b><span>Tribunales y conservadores de todas las regiones</span></div>'
-             '<div class="stat"><b>Un solo equipo</b><span>Del análisis de la oportunidad a la entrega de llaves</span></div>')
+    stats = (f'<div class="stat" style="--i:0"><b><span class="count" data-to="{n_int}">+{N}</span></b><span>remates judiciales tramitados</span></div>'
+             '<div class="stat" style="--i:1"><b>Todo Chile</b><span>Tribunales y conservadores de todas las regiones</span></div>'
+             '<div class="stat" style="--i:2"><b>Un solo equipo</b><span>Del análisis de la oportunidad a la entrega de llaves</span></div>')
 
     body = f"""
 <section class="hero on-dark" aria-labelledby="hero-title">

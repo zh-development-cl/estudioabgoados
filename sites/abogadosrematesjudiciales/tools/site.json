@@ -13,7 +13,10 @@
   "comuna": "Santiago",
   "region": "Región Metropolitana",
   "pais": "CL",
+  "remates_tramitados": "3.000",
+  "_remates_nota": "PENDIENTE: cifra dicha por el cliente en audio («más de 3.000 remates tramitados»). Debe confirmarla por escrito antes de publicar el sitio.",
   "mapa": "https://maps.google.com/?q=Santa+Luc%C3%ADa+270,+Santiago,+Chile",
   "estudio_aliado": "Cáceres & Camiruaga Abogados",
-  "estudio_aliado_url": "https://www.caceresycamiruaga.cl/"
+  "estudio_aliado_url": "https://www.caceresycamiruaga.cl/",
+  "_numero_uno_nota": "PENDIENTE: el título de la portada dice «Los abogados número uno en remates judiciales». El cliente debe aprobarlo y poder respaldarlo antes de publicar (publicidad de abogados: veraz y no engañosa)."
 }

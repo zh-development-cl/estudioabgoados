@@ -18,6 +18,7 @@ CFG = json.load(open(os.path.join(HERE, "site.json"), encoding="utf-8"))
 INTRO = json.load(open(os.path.join(HERE, "intro-parts.json"), encoding="utf-8"))
 TODAY = date.today().isoformat()
 D = CFG["dominio"]
+N = CFG["remates_tramitados"]  # cifra de remates tramitados (por confirmar con el cliente)
 def _asset_version():
     """Huella del contenido de public/assets y de los íconos. Va en la URL de cada
     archivo (?v=...), así un cambio se ve de inmediato aunque el navegador tenga
@@ -55,7 +56,7 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
-def wa_link(text="Hola, quiero evaluar una propiedad en remate judicial."):
+def wa_link(text="Hola, quiero agendar una reunión por un remate judicial."):
     from urllib.parse import quote
     return f"https://wa.me/{CFG['whatsapp']}?text={quote(text)}"
 
@@ -104,7 +105,7 @@ def intro_html():
 </div>"""
 
 
-NAV = [("/#servicios", "Servicios"), ("/#proceso", "Cómo trabajamos"), ("/#equipo", "Equipo"),
+NAV = [("/#inversionistas", "Inversionistas"), ("/#servicios", "Servicios"), ("/#equipo", "Equipo"),
        ("/guia-remate-judicial/", "Guía"), ("/#preguntas", "Preguntas")]
 
 
@@ -137,13 +138,13 @@ def header():
       <img class="neg" src="/assets/img/logo-horizontal-negativo.svg" alt="{esc(CFG['nombre'])}" width="292" height="58">
       <img class="pos" src="/assets/img/logo-horizontal.svg" alt="" width="292" height="58">
     </a>
-    <nav class="nav" aria-label="Principal">{links}<a class="btn head-cta" href="/#contacto">Contacto</a></nav>
+    <nav class="nav" aria-label="Principal">{links}<a class="btn head-cta" href="/#contacto">Agendar reunión</a></nav>
     <button class="menu-btn" aria-controls="menu-movil" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span><span></span></button>
   </div>
 </header>
 <nav class="mnav" id="menu-movil" aria-label="Menú">
   {mlinks}
-  <a class="btn" href="/#contacto">Contacto {ICO['arrow']}</a>
+  <a class="btn" href="/#contacto">Agendar una reunión {ICO['arrow']}</a>
   <div class="info">
     <a href="tel:{CFG['telefono_href']}">{esc(CFG['telefono'])}</a>
     <a href="{wa_link()}" rel="noopener">WhatsApp</a>
@@ -159,7 +160,7 @@ def footer():
     <div class="foot-grid">
       <div>
         <img src="/assets/img/logo-horizontal-negativo.svg" alt="{esc(CFG['nombre'])}" width="284" height="56" loading="lazy">
-        <p>Abogados especialistas en remates judiciales de inmuebles en Chile. Asesoría legal desde la revisión del expediente hasta la entrega de la propiedad.</p>
+        <p>Abogados especialistas en remates judiciales de inmuebles, con más de {N} remates tramitados en todo Chile. Del análisis de la oportunidad a la entrega de la propiedad.</p>
       </div>
       <div><h2 class="fh">Servicios</h2><ul>
         <li><a href="/#servicios">Análisis de remates</a></li>
@@ -208,21 +209,21 @@ def page(path, title, desc, body, jsonld, intro=False, og_type="website"):
 SERVICES = [
     ("Análisis de la oportunidad", "Revisamos el expediente judicial, las bases del remate, el precio mínimo, la garantía y las condiciones de participación. Antes de ofrecer, usted sabe exactamente qué está comprando."),
     ("Estudio de títulos y gravámenes", "Analizamos la historia de la propiedad en el Conservador de Bienes Raíces: hipotecas, embargos, prohibiciones y otras cargas, y qué deudas pueden seguir al inmueble."),
-    ("Estrategia y representación en la subasta", "Definimos con usted una postura máxima razonable, preparamos la garantía y lo representamos en la audiencia, presencial o por videoconferencia."),
+    ("Estrategia y representación en la subasta", "Definimos con usted una postura máxima, preparamos la garantía y lo representamos en la audiencia, presencial o por videoconferencia, en tribunales de todo Chile."),
     ("Adjudicación y escrituración", "Gestionamos la consignación del saldo dentro del plazo, el acta de remate y su reducción a escritura pública."),
     ("Inscripción y alzamientos", "Inscribimos el dominio a su nombre en el Conservador de Bienes Raíces y tramitamos el alzamiento de los gravámenes que correspondan."),
     ("Entrega material del inmueble", "Si la propiedad está ocupada, solicitamos al tribunal su entrega y la seguimos hasta que usted tenga las llaves."),
 ]
 
-RISKS = [
-    ("Deudas y gravámenes", "Hipotecas, embargos o prohibiciones que no siempre se alzan solos, y deudas que pueden seguir a la propiedad."),
-    ("Propiedad ocupada", "Ocupantes que no entregan el inmueble, con plazos y costos que cambian el negocio."),
-    ("Vicios del juicio o del título", "Errores en el procedimiento o en la historia registral que pueden poner en riesgo la adjudicación."),
-    ("Plazos y garantías", "Una garantía mal rendida o un saldo fuera de plazo pueden significar perder el dinero depositado."),
+INVEST = [
+    ("Filtramos las oportunidades", "Le decimos qué remates convienen y cuáles no. Deudas, ocupación, vicios del juicio o del título: lo vemos antes de que usted ponga un peso."),
+    ("Números claros, por escrito", "Costo total, plazos y riesgos de cada remate en un informe, con una postura máxima recomendada. Usted decide con cifras, no con el aviso."),
+    ("Ejecución en todo Chile", "Lo representamos en la subasta y llevamos la adjudicación, la inscripción y la entrega en tribunales y conservadores de cualquier región."),
+    ("Volumen sin perder control", "Acompañamos a quienes compran varias propiedades al año, con seguimiento de cada adjudicación hasta que la propiedad está en su poder."),
 ]
 
 STEPS = [
-    ("Evaluación", "Nos envía el remate que le interesa y revisamos expediente, bases y títulos."),
+    ("Reunión y evaluación", "Nos cuenta qué busca o qué remate le interesa, y revisamos expediente, bases y títulos."),
     ("Informe y estrategia", "Le entregamos por escrito los riesgos, los costos y una postura recomendada."),
     ("Subasta", "Preparamos la garantía y lo representamos en la audiencia."),
     ("Adjudicación", "Consignamos el saldo y firmamos la escritura de adjudicación."),
@@ -230,12 +231,12 @@ STEPS = [
 ]
 
 WHO = [
-    ("calle", "Personas que buscan su propiedad", "Para quienes quieren comprar una vivienda bajo el valor de mercado, con la seguridad de no equivocarse en su primera compra en remate.",
-     ["Revisión completa antes de ofrecer", "Acompañamiento en la audiencia", "Gestión hasta la entrega de llaves"]),
-    ("expediente", "Inversionistas", "Para quienes compran propiedades como inversión y necesitan analizar oportunidades con rapidez y criterio legal.",
-     ["Análisis de varias oportunidades", "Estimación de riesgos, plazos y costos", "Acompañamiento post adjudicación"]),
+    ("expediente", "Inversionistas inmobiliarios", "Para quienes compran propiedades como inversión y necesitan analizar oportunidades con rapidez y criterio legal.",
+     ["Análisis de varias oportunidades a la vez", "Riesgos, plazos y costos por escrito", "Seguimiento hasta la entrega"]),
     ("hero", "Empresas y fondos", "Para empresas y fondos de inversión que participan en remates de forma recurrente y requieren un equipo especializado.",
      ["Asesoría continua", "Estructuración de la compra", "Gestión de cartera de adjudicaciones"]),
+    ("calle", "Personas que buscan su propiedad", "Para quienes quieren comprar una vivienda bajo el valor de mercado, con la seguridad de no equivocarse en su primera compra en remate.",
+     ["Revisión completa antes de ofrecer", "Acompañamiento en la audiencia", "Gestión hasta la entrega de llaves"]),
 ]
 
 PLEDGES = [
@@ -287,17 +288,17 @@ def contact_form():
     <div class="field"><label for="f-tel">Teléfono</label><input id="f-tel" name="telefono" type="tel" autocomplete="tel" required maxlength="40" placeholder="+56 9"></div>
     <div class="field full"><label for="f-email">Correo electrónico</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="160"></div>
     <div class="field full"><fieldset><legend>Usted es</legend><div class="chips">
-      <label><input type="radio" name="perfil" value="Persona" checked><span>Persona</span></label>
-      <label><input type="radio" name="perfil" value="Inversionista"><span>Inversionista</span></label>
+      <label><input type="radio" name="perfil" value="Inversionista" checked><span>Inversionista</span></label>
       <label><input type="radio" name="perfil" value="Empresa o fondo"><span>Empresa o fondo</span></label>
+      <label><input type="radio" name="perfil" value="Persona"><span>Persona</span></label>
     </div></fieldset></div>
-    <div class="field full"><label for="f-msg">¿Qué remate o propiedad le interesa?</label><textarea id="f-msg" name="mensaje" required maxlength="3000" placeholder="Comuna, tribunal, rol de la causa o el enlace del aviso, si lo tiene."></textarea></div>
+    <div class="field full"><label for="f-msg">¿Qué remate o tipo de propiedad busca?</label><textarea id="f-msg" name="mensaje" required maxlength="3000" placeholder="Un remate concreto (tribunal, rol o enlace del aviso) o lo que busca: tipo de propiedad, comunas, presupuesto."></textarea></div>
     <div class="hp" aria-hidden="true"><label for="f-web">No completar</label><input id="f-web" name="web" tabindex="-1" autocomplete="off"></div>
     <p class="form-msg" role="status" aria-live="polite"></p>
   </div>
   <div class="form-foot">
     <small>Al enviar acepta nuestra <a href="/privacidad/">política de privacidad</a>. Sus datos solo se usan para responderle.</small>
-    <button class="btn" type="submit">Enviar consulta {ICO['arrow']}</button>
+    <button class="btn" type="submit">Solicitar reunión {ICO['arrow']}</button>
   </div>
 </form>"""
 
@@ -312,7 +313,7 @@ def org_jsonld():
         "url": D + "/",
         "logo": D + "/icon-512.png",
         "image": D + "/assets/img/og.png",
-        "description": "Abogados especialistas en remates judiciales de inmuebles en Chile: análisis del expediente y de los títulos, representación en la subasta, adjudicación, inscripción y entrega de la propiedad.",
+        "description": f"Abogados especialistas en remates judiciales de inmuebles en todo Chile, con más de {N} remates tramitados: análisis del expediente y de los títulos, representación en la subasta, adjudicación, inscripción y entrega de la propiedad.",
         "telephone": CFG["telefono"],
         "address": {"@type": "PostalAddress", "streetAddress": CFG["direccion"], "addressLocality": CFG["comuna"],
                     "addressRegion": CFG["region"], "addressCountry": CFG["pais"]},
@@ -331,9 +332,9 @@ def home():
     services = "".join(
         f'<div class="service reveal" style="--i:{i % 3}"><span class="n">{i + 1:02d}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>'
         for i, (t, d) in enumerate(SERVICES))
-    risks = "".join(
+    invest = "".join(
         f'<div class="risk reveal" style="--i:{i}"><span class="n">{i + 1:02d}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>'
-        for i, (t, d) in enumerate(RISKS))
+        for i, (t, d) in enumerate(INVEST))
     steps = "".join(f'<li style="--i:{i}"><div><h3>{esc(t)}</h3><p>{esc(d)}</p></div></li>' for i, (t, d) in enumerate(STEPS))
     who = "".join(
         f'<article class="reveal" style="--i:{i}"><div class="ph">{pic(ph, "(max-width: 1020px) 92vw, 380px")}</div><div class="tx"><h3>{esc(t)}</h3><p>{esc(d)}</p><ul>{"".join(f"<li>{esc(x)}</li>" for x in items)}</ul></div></article>'
@@ -342,23 +343,24 @@ def home():
     team = "".join(
         f'<article class="person reveal" style="--i:{i}"><div class="ini" aria-hidden="true">{ini}</div><h3>{esc(n)}</h3><p class="role">{esc(r)}</p><p>{esc(b)}</p></article>'
         for i, (ini, n, r, b) in enumerate(TEAM))
-    stage_data = (("Análisis", "Expediente, bases y títulos"), ("Subasta", "Presencial o por videoconferencia"),
-                  ("Adjudicación", "Saldo, acta y escritura"), ("Entrega", "Inscripción y llaves"))
-    stages = "".join(f'<div class="stage-item"><span class="n">{i + 1:02d}</span><b>{t}</b><span>{d}</span></div>' for i, (t, d) in enumerate(stage_data))
+    n_int = int(N.replace(".", ""))
+    stats = (f'<div class="stat"><b><span class="count" data-to="{n_int}">+{N}</span></b><span>remates judiciales tramitados</span></div>'
+             '<div class="stat"><b>Todo Chile</b><span>Tribunales y conservadores de todas las regiones</span></div>'
+             '<div class="stat"><b>Un solo equipo</b><span>Del análisis de la oportunidad a la entrega de llaves</span></div>')
 
     body = f"""
 <section class="hero on-dark" aria-labelledby="hero-title">
   <div class="bg">{pic("hero", "100vw", lazy=False)}</div>
   <div class="wrap">
     <p class="kicker rise" style="--i:0">Abogados especialistas en remates judiciales</p>
-    <h1 id="hero-title" class="rise" style="--i:1">Compre en remate judicial con un abogado <em>de su lado.</em></h1>
-    <p class="lead rise" style="--i:2">Revisamos el expediente, los títulos y los riesgos antes de que usted ofrezca. Lo representamos en la subasta y lo acompañamos hasta inscribir la propiedad a su nombre.</p>
+    <h1 id="hero-title" class="rise" style="--i:1">Los abogados número uno en remates judiciales <em>en todo Chile.</em></h1>
+    <p class="lead rise" style="--i:2">Más de {N} remates tramitados. Le decimos qué oportunidades convienen, lo representamos en la subasta y llevamos la propiedad hasta su inscripción y entrega.</p>
     <div class="ctas rise" style="--i:3">
-      <a class="btn" href="#contacto">Evaluar una propiedad {ICO['arrow']}</a>
+      <a class="btn" href="#contacto">Agendar una reunión {ICO['arrow']}</a>
       <a class="btn ghost" href="{wa_link()}" rel="noopener">{ICO['wa']} WhatsApp</a>
     </div>
   </div>
-  <div class="hero-strip rise" style="--i:4"><div class="wrap"><div class="grid">{stages}</div></div></div>
+  <div class="hero-strip rise" style="--i:4"><div class="wrap"><div class="grid stats">{stats}</div></div></div>
 </section>
 
 <section class="sec" id="estudio" aria-labelledby="estudio-t">
@@ -366,10 +368,10 @@ def home():
     <figure class="photo reveal">{tall_pic("sala", "92vw")}</figure>
     <div>
       <p class="kicker reveal">El estudio</p>
-      <h2 id="estudio-t" class="reveal" style="--i:1">Abogados dedicados a los remates judiciales.</h2>
-      <p class="lead reveal" style="--i:2">Somos un equipo de abogados enfocado en remates judiciales de inmuebles. Reunimos en un solo lugar lo que un remate exige: estudio de títulos, litigación civil y tramitación ante tribunales y conservadores de bienes raíces.</p>
+      <h2 id="estudio-t" class="reveal" style="--i:1">Especialistas en remates, no generalistas.</h2>
+      <p class="lead reveal" style="--i:2">Un remate judicial no es una compraventa más: se gana o se pierde en el expediente, en los títulos y en los plazos. Por eso reunimos en un solo equipo el estudio de títulos, la litigación civil y la tramitación ante tribunales y conservadores.</p>
       <ul class="checks reveal" style="--i:3">
-        <li>{ICO['check']}<span>Un solo equipo legal, del expediente a la entrega de la propiedad.</span></li>
+        <li>{ICO['check']}<span>Más de {N} remates tramitados en tribunales de todo Chile.</span></li>
         <li>{ICO['check']}<span>Análisis por escrito antes de cada remate.</span></li>
         <li>{ICO['check']}<span>En alianza con {esc(CFG['estudio_aliado'])}.</span></li>
       </ul>
@@ -378,13 +380,14 @@ def home():
   </div>
 </section>
 
-<section class="sec paper" aria-labelledby="riesgo">
+<section class="sec paper" id="inversionistas" aria-labelledby="inv-t">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="kicker reveal">Por qué un abogado</p><h2 id="riesgo" class="reveal" style="--i:1">El precio mínimo no cuenta toda la historia.</h2></div>
-      <p class="lead reveal" style="--i:2">Un remate puede ser una muy buena oportunidad. Pero lo que define si conviene está en el expediente y en los títulos, no en el aviso.</p>
+      <div><p class="kicker reveal">Para inversionistas</p><h2 id="inv-t" class="reveal" style="--i:1">Oportunidades reales, riesgos bajo control.</h2></div>
+      <p class="lead reveal" style="--i:2">Lo que define si un remate conviene está en el expediente y en los títulos, no en el aviso. Nosotros lo revisamos, le damos los números y ejecutamos la compra completa.</p>
     </div>
-    <div class="risks">{risks}</div>
+    <div class="risks">{invest}</div>
+    <div class="inv-cta reveal"><p>¿Compra o quiere comprar en remates? Revisemos juntos su próxima oportunidad.</p><a class="btn" href="#contacto">Agendar una reunión {ICO['arrow']}</a></div>
   </div>
 </section>
 
@@ -392,7 +395,7 @@ def home():
   <div class="wrap">
     <div class="sec-head">
       <div><p class="kicker reveal">Servicios</p><h2 id="servicios-t" class="reveal" style="--i:1">Todo el remate, en manos de un solo equipo.</h2></div>
-      <p class="lead reveal" style="--i:2">Desde la primera revisión hasta que la propiedad queda inscrita a su nombre. Puede contratarnos para todo el proceso o para una etapa específica.</p>
+      <p class="lead reveal" style="--i:2">Desde la primera revisión hasta que la propiedad queda inscrita a su nombre, en cualquier región del país. Puede contratarnos para todo el proceso o para una etapa específica.</p>
     </div>
     <div class="services">{services}</div>
   </div>
@@ -408,11 +411,11 @@ def home():
   </div>
 </section>
 
-<section class="band on-dark" aria-label="Del expediente a las llaves">
+<section class="band on-dark" aria-label="Remates tramitados">
   <div class="bg">{pic("columnas", "100vw")}</div>
   <div class="wrap">
-    <blockquote class="reveal">Del expediente a las llaves, <em>con un solo equipo legal.</em></blockquote>
-    <a class="btn reveal" style="--i:1" href="#contacto">Evaluar una propiedad {ICO['arrow']}</a>
+    <blockquote class="reveal">Más de {N} remates tramitados. <em>El próximo puede ser el suyo.</em></blockquote>
+    <a class="btn reveal" style="--i:1" href="#contacto">Agendar una reunión {ICO['arrow']}</a>
   </div>
 </section>
 
@@ -420,7 +423,7 @@ def home():
   <div class="wrap">
     <div class="sec-head">
       <div><p class="kicker reveal">Para quién</p><h2 id="quien-t" class="reveal" style="--i:1">Asesoría a la medida de cada comprador.</h2></div>
-      <p class="lead reveal" style="--i:2">Acompañamos tanto a quien compra su primera propiedad en remate como a inversionistas y fondos que participan con frecuencia.</p>
+      <p class="lead reveal" style="--i:2">Inversionistas, empresas y fondos que compran en remates con frecuencia, y personas que buscan su propiedad.</p>
     </div>
     <div class="who">{who}</div>
   </div>
@@ -442,7 +445,7 @@ def home():
   <div class="wrap">
     <div class="sec-head">
       <div><p class="kicker reveal">Equipo</p><h2 id="equipo-t" class="reveal" style="--i:1">Abogados dedicados al derecho inmobiliario.</h2></div>
-      <p class="lead reveal" style="--i:2">Un equipo con experiencia en estudios de títulos, litigación civil y tramitación de remates.</p>
+      <p class="lead reveal" style="--i:2">Las personas detrás de más de {N} remates tramitados: estudios de títulos, litigación civil y tramitación ante tribunales y conservadores.</p>
     </div>
     <div class="team">{team}</div>
     <div class="alliance reveal">
@@ -468,8 +471,8 @@ def home():
   <div class="wrap contact">
     <div>
       <p class="kicker reveal">Contacto</p>
-      <h2 id="contacto-t" class="reveal" style="--i:1">Cuéntenos qué remate le interesa.</h2>
-      <p class="lead reveal" style="--i:2">Revisamos su caso y le respondemos con una evaluación inicial y una propuesta de trabajo.</p>
+      <h2 id="contacto-t" class="reveal" style="--i:1">Agende una reunión con nuestro equipo.</h2>
+      <p class="lead reveal" style="--i:2">Cuéntenos qué remate le interesa o qué tipo de propiedad busca. Lo contactamos para coordinar una reunión, presencial o por videollamada.</p>
       <div class="contact-info">
         <a class="reveal" href="{wa_link()}" rel="noopener"><span class="ci">{ICO['wa']}</span><span><b>WhatsApp</b>La forma más rápida de contactarnos</span></a>
         <a class="reveal" style="--i:1" href="tel:{CFG['telefono_href']}"><span class="ci">{ICO['phone']}</span><span><b>{esc(CFG['telefono'])}</b>Lunes a viernes</span></a>
@@ -484,8 +487,8 @@ def home():
               "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": " ".join(a)}} for q, a in FAQ]}
     site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": CFG["nombre"], "url": D + "/", "inLanguage": "es-CL",
                "publisher": {"@id": D + "/#organizacion"}}
-    page("/", "Abogados Remates Judiciales | Asesoría para comprar en remate",
-         "Abogados especialistas en remates judiciales en Chile. Revisamos expediente y títulos, lo representamos en la subasta y lo acompañamos hasta la entrega.",
+    page("/", f"Abogados Remates Judiciales | Más de {N} remates tramitados en Chile",
+         f"Abogados especialistas en remates judiciales en todo Chile, con más de {N} remates tramitados. Análisis de la oportunidad, representación en la subasta, adjudicación, inscripción y entrega.",
          body, [org_jsonld(), site_ld, faq_ld], intro=True)
 
 
@@ -537,7 +540,7 @@ def guide():
       <p class="lead">Comprar en remate puede ser una forma de acceder a una propiedad bajo su valor de mercado. A cambio, exige revisar con cuidado aspectos que en una compraventa normal resuelve el vendedor.</p>
       {secs}
       <div class="note"><b>Importante.</b> Esta guía es informativa y general. Cada remate tiene sus propias bases y cada propiedad su propia historia, por lo que conviene revisar su caso con un abogado antes de ofrecer.</div>
-      <p><a class="btn" href="/#contacto">Evaluar un remate {ICO['arrow']}</a></p>
+      <p><a class="btn" href="/#contacto">Agendar una reunión {ICO['arrow']}</a></p>
     </article>
   </div>
 </section>
@@ -587,7 +590,7 @@ def extras():
     services_txt = "\n".join(f"- {t}: {d}" for t, d in SERVICES)
     llms = f"""# {CFG['nombre']}
 
-> Abogados especialistas en remates judiciales de inmuebles en Chile. Asesoran a personas, inversionistas, empresas y fondos en todo el proceso: análisis del expediente y de las bases, estudio de títulos y deudas, representación en la subasta, adjudicación, escrituración, inscripción en el Conservador de Bienes Raíces y entrega material de la propiedad. Oficina en {CFG['direccion']}, {CFG['comuna']}, Chile. Trabajan en alianza con {CFG['estudio_aliado']} ({CFG['estudio_aliado_url']}).
+> Abogados especialistas en remates judiciales de inmuebles en todo Chile, con más de {N} remates tramitados. Asesoran a inversionistas, empresas, fondos y personas en todo el proceso: análisis del expediente y de las bases, estudio de títulos y deudas, representación en la subasta, adjudicación, escrituración, inscripción en el Conservador de Bienes Raíces y entrega material de la propiedad. Oficina en {CFG['direccion']}, {CFG['comuna']}, Chile. Trabajan en alianza con {CFG['estudio_aliado']} ({CFG['estudio_aliado_url']}).
 
 ## Servicios
 {services_txt}
@@ -596,7 +599,7 @@ def extras():
 """ + "\n".join(f"- {n}, {r}." for _, n, r, _ in TEAM) + f"""
 
 ## Páginas
-- [Inicio]({D}/): servicios, forma de trabajo, equipo, preguntas frecuentes y contacto.
+- [Inicio]({D}/): asesoría para inversionistas, servicios, forma de trabajo, equipo, preguntas frecuentes y reuniones.
 - [Guía: cómo comprar una propiedad en remate judicial en Chile]({D}/guia-remate-judicial/)
 
 ## Preguntas frecuentes

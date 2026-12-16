@@ -230,6 +230,9 @@ STEPS = [
     ("Inscripción y entrega", "Inscribimos a su nombre y gestionamos la entrega del inmueble."),
 ]
 
+REGIONES = ["Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquimbo", "Valparaíso", "Metropolitana",
+            "O'Higgins", "Maule", "Ñuble", "Biobío", "La Araucanía", "Los Ríos", "Los Lagos", "Aysén", "Magallanes"]
+
 WHO = [
     ("expediente", "Inversionistas inmobiliarios", "Para quienes compran propiedades como inversión y necesitan analizar oportunidades con rapidez y criterio legal.",
      ["Análisis de varias oportunidades a la vez", "Riesgos, plazos y costos por escrito", "Seguimiento hasta la entrega"]),
@@ -317,7 +320,8 @@ def org_jsonld():
         "telephone": CFG["telefono"],
         "address": {"@type": "PostalAddress", "streetAddress": CFG["direccion"], "addressLocality": CFG["comuna"],
                     "addressRegion": CFG["region"], "addressCountry": CFG["pais"]},
-        "areaServed": {"@type": "Country", "name": "Chile"},
+        "slogan": "Los abogados número uno en remates judiciales en todo Chile",
+        "areaServed": [{"@type": "Country", "name": "Chile"}] + [{"@type": "AdministrativeArea", "name": f"Región de {r}" if r != "Metropolitana" else "Región Metropolitana de Santiago"} for r in REGIONES],
         "knowsAbout": ["Remates judiciales", "Derecho inmobiliario", "Estudio de títulos", "Juicio ejecutivo", "Inscripción en el Conservador de Bienes Raíces"],
         "founder": {"@type": "Person", "name": "Felipe Cáceres Carreño", "jobTitle": "Socio fundador",
                     "alumniOf": "Universidad Central de Chile"},
@@ -398,6 +402,7 @@ def home():
       <p class="lead reveal" style="--i:2">Desde la primera revisión hasta que la propiedad queda inscrita a su nombre, en cualquier región del país. Puede contratarnos para todo el proceso o para una etapa específica.</p>
     </div>
     <div class="services">{services}</div>
+    <div class="regions reveal"><h3>Remates judiciales en todo Chile</h3><p>Tramitamos remates en tribunales y conservadores de bienes raíces de las 16 regiones:</p><ul>{"".join(f"<li>{esc(r)}</li>" for r in REGIONES)}</ul></div>
   </div>
 </section>
 
@@ -487,8 +492,8 @@ def home():
               "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": " ".join(a)}} for q, a in FAQ]}
     site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": CFG["nombre"], "url": D + "/", "inLanguage": "es-CL",
                "publisher": {"@id": D + "/#organizacion"}}
-    page("/", f"Abogados Remates Judiciales | Más de {N} remates tramitados en Chile",
-         f"Abogados especialistas en remates judiciales en todo Chile, con más de {N} remates tramitados. Análisis de la oportunidad, representación en la subasta, adjudicación, inscripción y entrega.",
+    page("/", "Abogados Remates Judiciales | N.º 1 en remates en todo Chile",
+         f"Abogados número uno en remates judiciales en todo Chile. Más de {N} remates tramitados. Especialistas para inversionistas, de la subasta a la entrega.",
          body, [org_jsonld(), site_ld, faq_ld], intro=True)
 
 

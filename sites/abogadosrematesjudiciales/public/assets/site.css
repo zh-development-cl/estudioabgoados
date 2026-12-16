@@ -176,6 +176,11 @@ h3 { font-size: clamp(21px, 2.1vw, 26px); line-height: 1.22; }
 
 /* servicios */
 .services { border-top: 1px solid var(--line-d); }
+.regions { margin-top: clamp(44px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); gap: 14px 48px; align-items: start; }
+.regions h3 { color: var(--white); font-size: clamp(22px, 2.2vw, 27px); }
+.regions p { margin: 0; grid-column: 1; color: #CBCFE0; font-size: 14.5px; }
+.regions ul { grid-column: 2; grid-row: 1 / span 2; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; }
+.regions li { padding: 9px 0; border-bottom: 1px solid var(--line-d); color: #E4E6EF; font-size: 14px; }
 .service { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: baseline; padding: 30px 0; border-bottom: 1px solid var(--line-d); position: relative; }
 .service::before { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--acc-l); transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease-out); }
 .service .n { font: 400 16px/1 var(--serif); color: var(--acc-l); }
@@ -404,6 +409,8 @@ html.intro-out .intro .bot { transform: translateY(101%); transition: transform 
   .who { grid-template-columns: 1fr; max-width: 560px; }
   .team { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 22px; }
   .about, .trust, .faq-grid, .contact, .sec-head { grid-template-columns: 1fr; }
+  .regions { grid-template-columns: 1fr; }
+  .regions ul { grid-column: 1; grid-row: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
   .about .photo, .trust .photo { max-width: 560px; }
   .faq-side, .toc { position: static; }
   .foot-grid { grid-template-columns: 1fr 1fr; }
@@ -430,6 +437,7 @@ html.intro-out .intro .bot { transform: translateY(101%); transition: transform 
   .inv-cta { padding: 24px 22px; }
   .inv-cta .btn { width: 100%; justify-content: center; }
   .risks, .team { grid-template-columns: 1fr; }
+  .regions ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
   .risk, .risk + .risk, .risk:nth-child(3) { padding: 24px 0; border-left: 0; border-top: 1px solid var(--line); }
   .risk:first-child { border-top: 0; }
   .risk .n { margin-bottom: 14px; }

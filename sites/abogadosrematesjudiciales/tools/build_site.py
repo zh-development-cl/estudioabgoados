@@ -169,6 +169,7 @@ def footer():
         <li><a href="/#servicios">Inscripción y entrega</a></li>
       </ul></div>
       <div><h2 class="fh">Recursos</h2><ul>
+        <li><a href="/invertir-en-remates-judiciales/">Invertir en remates judiciales</a></li>
         <li><a href="/guia-remate-judicial/">Guía: cómo comprar en remate</a></li>
         <li><a href="/#preguntas">Preguntas frecuentes</a></li>
         <li><a href="{CFG['estudio_aliado_url']}" rel="noopener">{esc(CFG['estudio_aliado'])}</a></li>
@@ -256,6 +257,13 @@ TEAM = [
 ]
 
 FAQ = [
+    ("¿Por qué contratar abogados especialistas en remates judiciales?",
+     ["Porque en un remate lo que define si conviene está en el expediente, en los títulos y en los plazos, no en el aviso. Un error en la garantía, una deuda que sigue a la propiedad o un vicio del juicio pueden costar más que la diferencia de precio.",
+      f"Con más de {N} remates tramitados, sabemos dónde están esos riesgos y cómo ejecutar la compra completa, desde el análisis hasta la entrega."]),
+    ("¿Atienden remates fuera de Santiago?",
+     ["Sí. Tramitamos remates en tribunales y conservadores de bienes raíces de las 16 regiones de Chile. Muchas audiencias se hacen por videoconferencia, según lo que disponga cada tribunal."]),
+    ("¿Conviene invertir en remates judiciales?",
+     ["Puede ser una muy buena inversión cuando se compra bajo el valor de mercado y se controlan los riesgos. La clave es calcular el costo total (precio, deudas, gastos, plazos y una eventual ocupación) antes de ofrecer, y no solo mirar el precio mínimo."]),
     ("¿Qué es un remate judicial?",
      ["Es la venta pública de un bien, ordenada por un tribunal, normalmente dentro de un juicio en que se cobra una deuda. Con lo que se obtiene se paga al acreedor.",
       "La propiedad se adjudica a quien ofrece el mayor precio sobre el mínimo fijado en las bases del remate."]),
@@ -391,7 +399,7 @@ def home():
       <p class="lead reveal" style="--i:2">Lo que define si un remate conviene está en el expediente y en los títulos, no en el aviso. Nosotros lo revisamos, le damos los números y ejecutamos la compra completa.</p>
     </div>
     <div class="risks">{invest}</div>
-    <div class="inv-cta reveal"><p>¿Compra o quiere comprar en remates? Revisemos juntos su próxima oportunidad.</p><a class="btn" href="#contacto">Agendar una reunión {ICO['arrow']}</a></div>
+    <div class="inv-cta reveal"><p>¿Compra o quiere comprar en remates? Revisemos juntos su próxima oportunidad.</p><div class="inv-actions"><a class="link light" href="/invertir-en-remates-judiciales/">Guía para inversionistas {ICO['arrow']}</a><a class="btn" href="#contacto">Agendar una reunión {ICO['arrow']}</a></div></div>
   </div>
 </section>
 
@@ -562,6 +570,66 @@ def guide():
          body, [org_jsonld(), art, crumbs], og_type="article")
 
 
+INVEST_GUIDE = [
+    ("por-que", "1. Por qué los remates atraen a los inversionistas", [
+        "En un remate judicial la propiedad se vende para pagar una deuda, con un precio mínimo fijado en las bases. Muchas veces ese precio está bajo el valor de mercado, y ahí está la oportunidad.",
+        "Pero el precio del aviso no es el negocio. El negocio es la diferencia entre lo que vale la propiedad y lo que realmente cuesta tenerla inscrita a su nombre y disponible."]),
+    ("riesgos", "2. Lo que hay que revisar antes de ofrecer", [
+        "Las bases del remate: precio mínimo, garantía, forma y plazo para pagar el saldo.",
+        "El expediente: cómo se ha llevado el juicio, notificaciones, tasación y publicaciones. Un vicio puede poner en riesgo la adjudicación.",
+        "Los títulos y las deudas: hipotecas, embargos y prohibiciones en el Conservador de Bienes Raíces, y deudas que pueden seguir al inmueble, como contribuciones o gastos comunes.",
+        "La ocupación: si la propiedad está ocupada, la entrega se pide al tribunal y eso suma tiempo y costo."]),
+    ("costo-total", "3. El costo total, no solo el precio", [
+        "Al precio adjudicado hay que sumar los gastos de escritura e inscripción, las deudas que sigan a la propiedad, el costo y el tiempo de una eventual entrega forzada y los honorarios de la asesoría.",
+        "Con esos números se define una postura máxima antes de la audiencia. Llegar con un límite claro evita pagar de más en el calor de la puja."]),
+    ("plazos", "4. Plazos y liquidez", [
+        "El saldo del precio se paga dentro del plazo de las bases, que suele ser corto. Por eso el financiamiento tiene que estar resuelto antes de ofrecer: un crédito que no alcanza a llegar a tiempo puede significar perder la garantía.",
+        "Después vienen la escritura, la inscripción y la entrega, que pueden tomar meses. Conviene planificar la caja pensando en ese tiempo."]),
+    ("estructura", "5. Comprar a nombre propio o de una sociedad", [
+        "La propiedad se adjudica a nombre de quien participa en la subasta. Si la inversión se hará a través de una sociedad, eso se define antes de ofrecer, con los poderes y documentos que exija el tribunal."]),
+    ("volumen", "6. Invertir en varios remates a la vez", [
+        "Quien compra varias propiedades al año necesita filtrar oportunidades rápido y llevar en paralelo cada adjudicación, inscripción y entrega, en distintos tribunales y regiones.",
+        "Ahí un equipo especializado marca la diferencia: análisis por escrito de cada oportunidad, una postura recomendada y seguimiento hasta que cada propiedad está en su poder."]),
+]
+
+
+def invest_guide():
+    toc = "".join(f'<li><a href="#{sid}">{esc(t[3:])}</a></li>' for sid, t, _ in INVEST_GUIDE)
+    secs = "".join(f'<h2 id="{sid}">{esc(t)}</h2>' + "".join(f"<p>{esc(x)}</p>" for x in ps) for sid, t, ps in INVEST_GUIDE)
+    body = f"""
+<section class="page-hero has-bg on-dark">
+  <div class="bg">{pic("expediente", "100vw", lazy=False)}</div>
+  <div class="wrap">
+    <ol class="crumbs"><li><a href="/">Inicio</a></li><li>Invertir en remates</li></ol>
+    <p class="kicker">Guía para inversionistas</p>
+    <h1>Invertir en remates judiciales en Chile</h1>
+    <p class="lead">Qué revisar, cómo calcular el costo real y cómo comprar varias propiedades sin perder el control. Por los abogados número uno en remates judiciales en todo Chile.</p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap article-grid">
+    <aside><nav class="toc" aria-label="Índice"><h2 class="fh">En esta guía</h2><ol>{toc}</ol></nav></aside>
+    <article class="prose">
+      <p class="lead">Los remates judiciales son una de las vías más usadas por inversionistas inmobiliarios para comprar bajo el valor de mercado. Con más de {N} remates tramitados, estos son los puntos que revisamos con cada cliente antes de ofrecer.</p>
+      {secs}
+      <div class="note"><b>Importante.</b> Esta guía es informativa y general. Cada remate tiene sus propias bases y cada propiedad su propia historia: revisemos su caso antes de que ofrezca.</div>
+      <p><a class="btn" href="/#contacto">Agendar una reunión {ICO['arrow']}</a></p>
+    </article>
+  </div>
+</section>
+"""
+    art = {"@context": "https://schema.org", "@type": "Article", "headline": "Invertir en remates judiciales en Chile",
+           "description": "Guía para inversionistas: qué revisar antes de ofrecer en un remate judicial, cómo calcular el costo total, plazos, financiamiento y cómo invertir en varios remates a la vez.",
+           "inLanguage": "es-CL", "author": {"@id": D + "/#organizacion"}, "publisher": {"@id": D + "/#organizacion"},
+           "mainEntityOfPage": D + "/invertir-en-remates-judiciales/", "image": D + "/assets/img/og.png", "dateModified": TODAY}
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Inicio", "item": D + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Invertir en remates judiciales", "item": D + "/invertir-en-remates-judiciales/"}]}
+    page("/invertir-en-remates-judiciales/", "Invertir en remates judiciales en Chile: guía para inversionistas",
+         "Cómo invertir en remates judiciales en Chile: qué revisar antes de ofrecer, costo total, plazos, financiamiento y cómo comprar varias propiedades. Guía de abogados especialistas.",
+         body, [org_jsonld(), art, crumbs], og_type="article")
+
+
 def privacy():
     body = f"""
 <section class="page-hero on-dark"><div class="wrap"><ol class="crumbs"><li><a href="/">Inicio</a></li><li>Privacidad</li></ol><h1>Política de privacidad</h1></div></section>
@@ -586,7 +654,7 @@ def not_found():
 
 
 def extras():
-    urls = [("/", "1.0"), ("/guia-remate-judicial/", "0.8"), ("/privacidad/", "0.2")]
+    urls = [("/", "1.0"), ("/invertir-en-remates-judiciales/", "0.9"), ("/guia-remate-judicial/", "0.8"), ("/privacidad/", "0.2")]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"  <url><loc>{D}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n" for u, p in urls) + "</urlset>\n"
     open(os.path.join(PUB, "sitemap.xml"), "w", encoding="utf-8").write(sm)
@@ -605,6 +673,7 @@ def extras():
 
 ## Páginas
 - [Inicio]({D}/): asesoría para inversionistas, servicios, forma de trabajo, equipo, preguntas frecuentes y reuniones.
+- [Invertir en remates judiciales en Chile: guía para inversionistas]({D}/invertir-en-remates-judiciales/)
 - [Guía: cómo comprar una propiedad en remate judicial en Chile]({D}/guia-remate-judicial/)
 
 ## Preguntas frecuentes
@@ -635,6 +704,7 @@ def extras():
 if __name__ == "__main__":
     home()
     guide()
+    invest_guide()
     privacy()
     not_found()
     extras()

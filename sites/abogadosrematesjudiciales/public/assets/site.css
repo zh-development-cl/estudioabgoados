@@ -132,6 +132,8 @@ h3 { font-size: clamp(21px, 2.1vw, 26px); line-height: 1.22; }
 /* llamado a reunión en la sección de inversionistas */
 .inv-cta { margin-top: clamp(40px, 5vw, 56px); padding: 28px 32px; background: var(--navy); color: var(--white); display: flex; align-items: center; justify-content: space-between; gap: 18px 32px; flex-wrap: wrap; }
 .inv-cta .btn { white-space: nowrap; }
+.inv-actions { display: flex; align-items: center; gap: 18px 28px; flex-wrap: wrap; }
+.link.light { color: var(--white); border-color: rgba(255, 255, 255, .5); }
 .inv-cta p { margin: 0; font: 400 clamp(20px, 2vw, 25px)/1.3 var(--serif); max-width: 34ch; }
 .rise { opacity: 0; transform: translateY(24px); }
 .ready .rise { animation: rise 1.1s var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
@@ -436,6 +438,8 @@ html.intro-out .intro .bot { transform: translateY(101%); transition: transform 
   .stat:first-child b { font-size: 42px; }
   .inv-cta { padding: 24px 22px; }
   .inv-cta .btn { width: 100%; justify-content: center; }
+  .inv-actions { width: 100%; flex-direction: column-reverse; align-items: stretch; }
+  .inv-actions .link { align-self: flex-start; }
   .risks, .team { grid-template-columns: 1fr; }
   .regions ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
   .risk, .risk + .risk, .risk:nth-child(3) { padding: 24px 0; border-left: 0; border-top: 1px solid var(--line); }

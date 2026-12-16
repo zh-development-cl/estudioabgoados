@@ -124,7 +124,7 @@ def rasterize():
     .l{{width:820px;margin-top:-30px}} .k{{position:absolute;left:0;right:0;bottom:64px;text-align:center;color:#C9CDDD;letter-spacing:.32em;font-size:17px}}
     .bar{{position:absolute;left:570px;bottom:104px;width:60px;height:3px;background:{ACC_L}}}
     </style></head><body><div class="l">{logo_neg}</div>
-    <div class="bar"></div><div class="k">SANTIAGO · CHILE</div></body></html>"""
+    <div class="bar"></div><div class="k">N.º 1 EN REMATES JUDICIALES · TODO CHILE</div></body></html>"""
     jobs = [
         ("og.png", og, 1200, 630),
         ("apple-touch-icon.png", f'<html><body style="margin:0;width:180px;height:180px">{fav}</body></html>', 180, 180),

@@ -210,7 +210,7 @@ def page(path, title, desc, body, jsonld, intro=False, og_type="website"):
 SERVICES = [
     ("Análisis de la oportunidad", "Revisamos el expediente judicial, las bases del remate, el precio mínimo, la garantía y las condiciones de participación. Antes de ofrecer, usted sabe exactamente qué está comprando."),
     ("Estudio de títulos y gravámenes", "Analizamos la historia de la propiedad en el Conservador de Bienes Raíces: hipotecas, embargos, prohibiciones y otras cargas, y qué deudas pueden seguir al inmueble."),
-    ("Estrategia y representación en la subasta", "Definimos con usted una postura máxima, preparamos la garantía y lo representamos en la audiencia, presencial o por videoconferencia, en tribunales de todo Chile."),
+    ("Estrategia y representación en la subasta", "Definimos con usted una postura máxima, preparamos la garantía y lo representamos en la audiencia, presencial o por videoconferencia."),
     ("Adjudicación y escrituración", "Gestionamos la consignación del saldo dentro del plazo, el acta de remate y su reducción a escritura pública."),
     ("Inscripción y alzamientos", "Inscribimos el dominio a su nombre en el Conservador de Bienes Raíces y tramitamos el alzamiento de los gravámenes que correspondan."),
     ("Entrega material del inmueble", "Si la propiedad está ocupada, solicitamos al tribunal su entrega y la seguimos hasta que usted tenga las llaves."),
@@ -225,7 +225,7 @@ INVEST = [
 
 STEPS = [
     ("Reunión y evaluación", "Nos cuenta qué busca o qué remate le interesa, y revisamos expediente, bases y títulos."),
-    ("Informe y estrategia", "Le entregamos por escrito los riesgos, los costos y una postura recomendada."),
+    ("Informe y estrategia", "Le entregamos un informe con los riesgos, los costos y una postura recomendada."),
     ("Subasta", "Preparamos la garantía y lo representamos en la audiencia."),
     ("Adjudicación", "Consignamos el saldo y firmamos la escritura de adjudicación."),
     ("Inscripción y entrega", "Inscribimos a su nombre y gestionamos la entrega del inmueble."),
@@ -236,7 +236,7 @@ REGIONES = ["Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquim
 
 WHO = [
     ("expediente", "Inversionistas inmobiliarios", "Para quienes compran propiedades como inversión y necesitan analizar oportunidades con rapidez y criterio legal.",
-     ["Análisis de varias oportunidades a la vez", "Riesgos, plazos y costos por escrito", "Seguimiento hasta la entrega"]),
+     ["Análisis de varias oportunidades a la vez", "Riesgos, plazos y costos de cada remate", "Seguimiento hasta la entrega"]),
     ("hero", "Empresas y fondos", "Para empresas y fondos de inversión que participan en remates de forma recurrente y requieren un equipo especializado.",
      ["Asesoría continua", "Estructuración de la compra", "Gestión de cartera de adjudicaciones"]),
     ("calle", "Personas que buscan su propiedad", "Para quienes quieren comprar una vivienda bajo el valor de mercado, con la seguridad de no equivocarse en su primera compra en remate.",
@@ -366,10 +366,10 @@ def home():
   <div class="wrap">
     <p class="kicker rise" style="--i:0">Abogados especialistas en remates judiciales</p>
     <h1 id="hero-title" class="rise" style="--i:1">Los abogados número uno en remates judiciales <em>en todo Chile.</em></h1>
-    <p class="lead rise" style="--i:2">Más de {N} remates tramitados. Le decimos qué oportunidades convienen, lo representamos en la subasta y llevamos la propiedad hasta su inscripción y entrega.</p>
+    <p class="lead rise" style="--i:2">Le decimos qué oportunidades convienen, lo representamos en la subasta y llevamos la propiedad hasta su inscripción y entrega.</p>
     <div class="ctas rise" style="--i:3">
       <a class="btn" href="#contacto">Agendar una reunión {ICO['arrow']}</a>
-      <a class="btn ghost" href="{wa_link()}" rel="noopener">{ICO['wa']} WhatsApp</a>
+      <a class="btn ghost" href="{wa_link()}" rel="noopener" aria-label="WhatsApp">{ICO['wa']} <span>WhatsApp</span></a>
     </div>
   </div>
   <div class="hero-strip rise" style="--i:4"><div class="wrap"><div class="grid stats">{stats}</div></div></div>
@@ -383,7 +383,7 @@ def home():
       <h2 id="estudio-t" class="reveal" style="--i:1">Especialistas en remates, no generalistas.</h2>
       <p class="lead reveal" style="--i:2">Un remate judicial no es una compraventa más: se gana o se pierde en el expediente, en los títulos y en los plazos. Por eso reunimos en un solo equipo el estudio de títulos, la litigación civil y la tramitación ante tribunales y conservadores.</p>
       <ul class="checks reveal" style="--i:3">
-        <li>{ICO['check']}<span>Más de {N} remates tramitados en tribunales de todo Chile.</span></li>
+        <li>{ICO['check']}<span>Asesoramos a inversionistas, empresas, fondos y personas.</span></li>
         <li>{ICO['check']}<span>Análisis por escrito antes de cada remate.</span></li>
         <li>{ICO['check']}<span>En alianza con {esc(CFG['estudio_aliado'])}.</span></li>
       </ul>
@@ -407,7 +407,7 @@ def home():
   <div class="wrap">
     <div class="sec-head">
       <div><p class="kicker reveal">Servicios</p><h2 id="servicios-t" class="reveal" style="--i:1">Todo el remate, en manos de un solo equipo.</h2></div>
-      <p class="lead reveal" style="--i:2">Desde la primera revisión hasta que la propiedad queda inscrita a su nombre, en cualquier región del país. Puede contratarnos para todo el proceso o para una etapa específica.</p>
+      <p class="lead reveal" style="--i:2">Desde la primera revisión hasta que la propiedad queda inscrita a su nombre. Puede contratarnos para todo el proceso o para una etapa específica.</p>
     </div>
     <div class="services">{services}</div>
     <div class="regions reveal"><h3>Remates judiciales en todo Chile</h3><p>Tramitamos remates en tribunales y conservadores de bienes raíces de las 16 regiones:</p><ul>{"".join(f"<li>{esc(r)}</li>" for r in REGIONES)}</ul></div>
@@ -458,7 +458,7 @@ def home():
   <div class="wrap">
     <div class="sec-head">
       <div><p class="kicker reveal">Equipo</p><h2 id="equipo-t" class="reveal" style="--i:1">Abogados dedicados al derecho inmobiliario.</h2></div>
-      <p class="lead reveal" style="--i:2">Las personas detrás de más de {N} remates tramitados: estudios de títulos, litigación civil y tramitación ante tribunales y conservadores.</p>
+      <p class="lead reveal" style="--i:2">Abogados con experiencia en estudios de títulos, litigación civil y tramitación de remates.</p>
     </div>
     <div class="team">{team}</div>
     <div class="alliance reveal">

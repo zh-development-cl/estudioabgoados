@@ -429,7 +429,13 @@ html.intro-out .intro .bot { transform: translateY(101%); transition: transform 
   .hero > .wrap { padding-top: calc(var(--head-h) + env(safe-area-inset-top) + 40px); padding-bottom: 44px; }
   .hero .bg img { object-position: 82% 50%; }
   .hero::after { background: linear-gradient(180deg, rgba(22, 28, 58, .8) 0%, rgba(22, 28, 58, .66) 50%, rgba(22, 28, 58, .86) 100%); }
-  .hero .ctas .btn { width: 100%; }
+  /* teléfono: los dos botones en una fila (WhatsApp solo con ícono) para que la cifra alcance a verse sin bajar */
+  .hero .ctas { flex-wrap: nowrap; }
+  .hero .ctas .btn { flex: 1; padding-left: 14px; padding-right: 14px; }
+  .hero .ctas .btn.ghost { flex: none; width: 54px; padding: 0; }
+  .hero .ctas .btn.ghost span { display: none; }
+  .hero .ctas .btn.ghost svg { width: 20px; height: 20px; }
+  .hero > .wrap { padding-bottom: 30px; }
   .stage-item { padding: 18px 14px 20px 0; }
   .stage-item + .stage-item { padding-left: 14px; }
   .stage-item:nth-child(3) { padding-left: 0; }

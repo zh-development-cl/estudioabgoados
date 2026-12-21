@@ -208,80 +208,58 @@ def page(path, title, desc, body, jsonld, intro=False, og_type="website"):
 # ------------------------------------------------------------------ contenido
 
 SERVICES = [
-    ("Análisis de la oportunidad", "Revisamos el expediente judicial, las bases del remate, el precio mínimo, la garantía y las condiciones de participación. Antes de ofrecer, usted sabe exactamente qué está comprando."),
-    ("Estudio de títulos y gravámenes", "Analizamos la historia de la propiedad en el Conservador de Bienes Raíces: hipotecas, embargos, prohibiciones y otras cargas, y qué deudas pueden seguir al inmueble."),
-    ("Estrategia y representación en la subasta", "Definimos con usted una postura máxima, preparamos la garantía y lo representamos en la audiencia, presencial o por videoconferencia."),
-    ("Adjudicación y escrituración", "Gestionamos la consignación del saldo dentro del plazo, el acta de remate y su reducción a escritura pública."),
-    ("Inscripción y alzamientos", "Inscribimos el dominio a su nombre en el Conservador de Bienes Raíces y tramitamos el alzamiento de los gravámenes que correspondan."),
-    ("Entrega material del inmueble", "Si la propiedad está ocupada, solicitamos al tribunal su entrega y la seguimos hasta que usted tenga las llaves."),
+    ("Análisis de la oportunidad", "Expediente, bases, precio mínimo y garantía: sabe qué compra antes de ofrecer."),
+    ("Estudio de títulos y deudas", "Hipotecas, embargos, prohibiciones y deudas que siguen al inmueble."),
+    ("Representación en la subasta", "Postura máxima, garantía y audiencia, presencial o por videoconferencia."),
+    ("Adjudicación y escritura", "Pago del saldo dentro del plazo, acta de remate y escritura pública."),
+    ("Inscripción y alzamientos", "La propiedad a su nombre en el Conservador, sin los gravámenes que se alzan."),
+    ("Entrega del inmueble", "Si está ocupada, pedimos la entrega al tribunal hasta que usted tenga las llaves."),
 ]
 
 INVEST = [
-    ("Filtramos las oportunidades", "Le decimos qué remates convienen y cuáles no. Deudas, ocupación, vicios del juicio o del título: lo vemos antes de que usted ponga un peso."),
-    ("Números claros, por escrito", "Costo total, plazos y riesgos de cada remate en un informe, con una postura máxima recomendada. Usted decide con cifras, no con el aviso."),
-    ("Ejecución en todo Chile", "Lo representamos en la subasta y llevamos la adjudicación, la inscripción y la entrega en tribunales y conservadores de cualquier región."),
-    ("Volumen sin perder control", "Acompañamos a quienes compran varias propiedades al año, con seguimiento de cada adjudicación hasta que la propiedad está en su poder."),
+    ("Filtramos las oportunidades", "Le decimos qué remates convienen y cuáles no, antes de que ponga un peso."),
+    ("Números claros", "Costo total, plazos, riesgos y una postura máxima recomendada, en un informe."),
+    ("Ejecución en todo Chile", "Subasta, adjudicación, inscripción y entrega en cualquier región."),
+    ("Volumen sin perder control", "Llevamos en paralelo todas sus adjudicaciones, hasta la entrega."),
 ]
 
 STEPS = [
-    ("Reunión y evaluación", "Nos cuenta qué busca o qué remate le interesa, y revisamos expediente, bases y títulos."),
-    ("Informe y estrategia", "Le entregamos un informe con los riesgos, los costos y una postura recomendada."),
-    ("Subasta", "Preparamos la garantía y lo representamos en la audiencia."),
-    ("Adjudicación", "Consignamos el saldo y firmamos la escritura de adjudicación."),
-    ("Inscripción y entrega", "Inscribimos a su nombre y gestionamos la entrega del inmueble."),
+    ("Reunión", "Revisamos el remate o el tipo de propiedad que busca."),
+    ("Informe", "Riesgos, costos y postura recomendada."),
+    ("Subasta", "Garantía y representación en la audiencia."),
+    ("Adjudicación", "Pago del saldo y escritura."),
+    ("Inscripción y entrega", "A su nombre y con las llaves en la mano."),
 ]
 
 REGIONES = ["Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquimbo", "Valparaíso", "Metropolitana",
             "O'Higgins", "Maule", "Ñuble", "Biobío", "La Araucanía", "Los Ríos", "Los Lagos", "Aysén", "Magallanes"]
 
-WHO = [
-    ("expediente", "Inversionistas inmobiliarios", "Para quienes compran propiedades como inversión y necesitan analizar oportunidades con rapidez y criterio legal.",
-     ["Análisis de varias oportunidades a la vez", "Riesgos, plazos y costos de cada remate", "Seguimiento hasta la entrega"]),
-    ("hero", "Empresas y fondos", "Para empresas y fondos de inversión que participan en remates de forma recurrente y requieren un equipo especializado.",
-     ["Asesoría continua", "Estructuración de la compra", "Gestión de cartera de adjudicaciones"]),
-    ("calle", "Personas que buscan su propiedad", "Para quienes quieren comprar una vivienda bajo el valor de mercado, con la seguridad de no equivocarse en su primera compra en remate.",
-     ["Revisión completa antes de ofrecer", "Acompañamiento en la audiencia", "Gestión hasta la entrega de llaves"]),
-]
 
-PLEDGES = [
-    ("Decide con información, por escrito", "Antes de cada remate le entregamos un análisis con los riesgos y los costos. Nada se decide de palabra."),
-    ("Nunca manejamos su dinero", "La garantía y el saldo se depositan directamente a la orden del tribunal, a su nombre."),
-    ("Un abogado responsable de su caso", "Sabe quién lleva su remate y puede preguntarle en cualquier momento cómo va."),
-]
 
 TEAM = [
-    ("FC", "Felipe Cáceres Carreño", "Socio fundador", "Abogado de la Universidad Central de Chile y magíster en Derecho Inmobiliario y Registral. Juez partidor ante la Corte de Apelaciones de Santiago. Inició su carrera en estudios de títulos en el Conservador de Bienes Raíces de San Miguel."),
-    ("JC", "José Pablo Camiruaga Zamorano", "Abogado · Gerente legal", "Dirige la estrategia legal de los casos y la coordinación con el estudio Cáceres & Camiruaga."),
-    ("GF", "Giselle Farías Zenteno", "Abogada coordinadora", "Coordina la tramitación judicial de los remates y las adjudicaciones hasta su inscripción."),
-    ("DF", "Denise Fonseca Cañete", "Abogada asociada", "Acompaña a inversionistas en la búsqueda, análisis y adjudicación de oportunidades."),
+    ("FC", "Felipe Cáceres Carreño", "Socio fundador", "Magíster en Derecho Inmobiliario y Registral. Juez partidor ante la Corte de Apelaciones de Santiago."),
+    ("JC", "José Pablo Camiruaga Zamorano", "Abogado · Gerente legal", "Dirige la estrategia legal de cada caso."),
+    ("GF", "Giselle Farías Zenteno", "Abogada coordinadora", "Lleva la tramitación judicial hasta la inscripción."),
+    ("DF", "Denise Fonseca Cañete", "Abogada asociada", "Acompaña a inversionistas en el análisis y la adjudicación."),
 ]
 
 FAQ = [
     ("¿Por qué contratar abogados especialistas en remates judiciales?",
-     ["Porque en un remate lo que define si conviene está en el expediente, en los títulos y en los plazos, no en el aviso. Un error en la garantía, una deuda que sigue a la propiedad o un vicio del juicio pueden costar más que la diferencia de precio.",
-      f"Con más de {N} remates tramitados, sabemos dónde están esos riesgos y cómo ejecutar la compra completa, desde el análisis hasta la entrega."]),
+     [f"Porque un remate se gana o se pierde en el expediente, los títulos y los plazos, no en el aviso. Con más de {N} remates tramitados, sabemos dónde están los riesgos y cómo ejecutar la compra completa."]),
     ("¿Atienden remates fuera de Santiago?",
-     ["Sí. Tramitamos remates en tribunales y conservadores de bienes raíces de las 16 regiones de Chile. Muchas audiencias se hacen por videoconferencia, según lo que disponga cada tribunal."]),
+     ["Sí, en tribunales y conservadores de las 16 regiones de Chile. Muchas audiencias se hacen por videoconferencia, según lo que disponga cada tribunal."]),
     ("¿Conviene invertir en remates judiciales?",
-     ["Puede ser una muy buena inversión cuando se compra bajo el valor de mercado y se controlan los riesgos. La clave es calcular el costo total (precio, deudas, gastos, plazos y una eventual ocupación) antes de ofrecer, y no solo mirar el precio mínimo."]),
-    ("¿Qué es un remate judicial?",
-     ["Es la venta pública de un bien, ordenada por un tribunal, normalmente dentro de un juicio en que se cobra una deuda. Con lo que se obtiene se paga al acreedor.",
-      "La propiedad se adjudica a quien ofrece el mayor precio sobre el mínimo fijado en las bases del remate."]),
-    ("¿Cualquier persona puede participar en un remate?",
-     ["Sí. Pueden participar personas y empresas, siempre que cumplan las bases: rendir la garantía exigida y, cuando el remate es por videoconferencia, inscribirse previamente según lo que indique el tribunal."]),
+     ["Sí, cuando se compra bajo el valor de mercado y se calcula el costo total antes de ofrecer: precio, deudas, gastos, plazos y una eventual ocupación."]),
     ("¿Cuánto hay que dejar de garantía?",
-     ["La fijan las bases de cada remate. Con frecuencia es un porcentaje del precio mínimo, y se rinde en la forma que ellas indiquen, por ejemplo con un vale vista a la orden del tribunal.",
-      "Si no se adjudica la propiedad, la garantía se devuelve. Si se adjudica y no se paga el saldo a tiempo, se puede perder."]),
-    ("¿Se puede comprar en remate con crédito hipotecario?",
-     ["Es posible en algunos casos, pero los plazos para pagar el saldo suelen ser cortos. Por eso el financiamiento debe estar conversado con el banco antes de ofrecer. Revisamos las bases para ver si su caso es viable."]),
+     ["La fijan las bases de cada remate, normalmente un porcentaje del precio mínimo. Si no se adjudica, se devuelve; si se adjudica y el saldo no se paga a tiempo, se puede perder."]),
+    ("¿Se puede comprar con crédito hipotecario?",
+     ["En algunos casos, pero el plazo para pagar el saldo suele ser corto. El financiamiento tiene que estar resuelto con el banco antes de ofrecer."]),
     ("¿La propiedad queda libre de deudas?",
-     ["No siempre. Algunos gravámenes se alzan con la adjudicación, pero otras deudas, como contribuciones o gastos comunes, pueden seguir a la propiedad. Las revisamos antes de que usted ofrezca."]),
+     ["No siempre. Algunos gravámenes se alzan con la adjudicación, pero deudas como contribuciones o gastos comunes pueden seguir a la propiedad. Las revisamos antes de que ofrezca."]),
     ("¿Qué pasa si la propiedad está ocupada?",
-     ["Quien se adjudica la propiedad puede pedir al tribunal su entrega material, y si los ocupantes no la entregan, solicitar el auxilio de la fuerza pública. Lo evaluamos antes del remate, porque afecta los plazos y los costos."]),
-    ("¿Cuánto demora todo el proceso?",
-     ["Depende del tribunal, del Conservador de Bienes Raíces y de si la propiedad está ocupada. Desde la subasta hasta la inscripción suelen pasar varios meses. Le damos una estimación para su caso desde la primera evaluación."]),
+     ["Se pide al tribunal la entrega material, con auxilio de la fuerza pública si es necesario. Lo evaluamos antes del remate, porque cambia los plazos y los costos."]),
     ("¿Cuánto cuesta la asesoría?",
-     ["Cotizamos cada caso según el tipo de propiedad y su complejidad. Envíenos los datos del remate que le interesa y le respondemos con una propuesta."]),
+     ["Cotizamos cada caso según la propiedad y su complejidad. Cuéntenos qué busca y le enviamos una propuesta."]),
 ]
 
 
@@ -348,10 +326,6 @@ def home():
         f'<div class="risk reveal" style="--i:{i}"><span class="n">{i + 1:02d}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>'
         for i, (t, d) in enumerate(INVEST))
     steps = "".join(f'<li style="--i:{i}"><div><h3>{esc(t)}</h3><p>{esc(d)}</p></div></li>' for i, (t, d) in enumerate(STEPS))
-    who = "".join(
-        f'<article class="reveal" style="--i:{i}"><div class="ph">{pic(ph, "(max-width: 1020px) 92vw, 380px")}</div><div class="tx"><h3>{esc(t)}</h3><p>{esc(d)}</p><ul>{"".join(f"<li>{esc(x)}</li>" for x in items)}</ul></div></article>'
-        for i, (ph, t, d, items) in enumerate(WHO))
-    pledges = "".join(f'<li class="reveal" style="--i:{i}">{ICO["check"]}<div><b>{esc(t)}</b><span>{esc(d)}</span></div></li>' for i, (t, d) in enumerate(PLEDGES))
     team = "".join(
         f'<article class="person reveal" style="--i:{i}"><div class="ini" aria-hidden="true">{ini}</div><h3>{esc(n)}</h3><p class="role">{esc(r)}</p><p>{esc(b)}</p></article>'
         for i, (ini, n, r, b) in enumerate(TEAM))
@@ -381,10 +355,10 @@ def home():
     <div>
       <p class="kicker reveal">El estudio</p>
       <h2 id="estudio-t" class="reveal" style="--i:1">Especialistas en remates, no generalistas.</h2>
-      <p class="lead reveal" style="--i:2">Un remate judicial no es una compraventa más: se gana o se pierde en el expediente, en los títulos y en los plazos. Por eso reunimos en un solo equipo el estudio de títulos, la litigación civil y la tramitación ante tribunales y conservadores.</p>
+      <p class="lead reveal" style="--i:2">Un remate se gana o se pierde en el expediente, los títulos y los plazos. Por eso lo llevamos completo, con un solo equipo.</p>
       <ul class="checks reveal" style="--i:3">
         <li>{ICO['check']}<span>Asesoramos a inversionistas, empresas, fondos y personas.</span></li>
-        <li>{ICO['check']}<span>Análisis por escrito antes de cada remate.</span></li>
+        <li>{ICO['check']}<span>Nunca manejamos su dinero: todo se deposita a la orden del tribunal.</span></li>
         <li>{ICO['check']}<span>En alianza con {esc(CFG['estudio_aliado'])}.</span></li>
       </ul>
       <a class="link reveal" style="--i:4" href="#equipo">Conocer al equipo {ICO['arrow']}</a>
@@ -396,7 +370,7 @@ def home():
   <div class="wrap">
     <div class="sec-head">
       <div><p class="kicker reveal">Para inversionistas</p><h2 id="inv-t" class="reveal" style="--i:1">Oportunidades reales, riesgos bajo control.</h2></div>
-      <p class="lead reveal" style="--i:2">Lo que define si un remate conviene está en el expediente y en los títulos, no en el aviso. Nosotros lo revisamos, le damos los números y ejecutamos la compra completa.</p>
+      <p class="lead reveal" style="--i:2">Revisamos el expediente y los títulos, le damos los números y ejecutamos la compra completa.</p>
     </div>
     <div class="risks">{invest}</div>
     <div class="inv-cta reveal"><p>¿Compra o quiere comprar en remates? Revisemos juntos su próxima oportunidad.</p><div class="inv-actions"><a class="link light" href="/invertir-en-remates-judiciales/">Guía para inversionistas {ICO['arrow']}</a><a class="btn" href="#contacto">Agendar una reunión {ICO['arrow']}</a></div></div>
@@ -407,10 +381,10 @@ def home():
   <div class="wrap">
     <div class="sec-head">
       <div><p class="kicker reveal">Servicios</p><h2 id="servicios-t" class="reveal" style="--i:1">Todo el remate, en manos de un solo equipo.</h2></div>
-      <p class="lead reveal" style="--i:2">Desde la primera revisión hasta que la propiedad queda inscrita a su nombre. Puede contratarnos para todo el proceso o para una etapa específica.</p>
+      <p class="lead reveal" style="--i:2">Todo el proceso o solo la etapa que necesite.</p>
     </div>
     <div class="services">{services}</div>
-    <div class="regions reveal"><h3>Remates judiciales en todo Chile</h3><p>Tramitamos remates en tribunales y conservadores de bienes raíces de las 16 regiones:</p><ul>{"".join(f"<li>{esc(r)}</li>" for r in REGIONES)}</ul></div>
+    <div class="regions reveal"><h3>Remates judiciales en las 16 regiones</h3><ul>{"".join(f"<li>{esc(r)}</li>" for r in REGIONES)}</ul></div>
   </div>
 </section>
 
@@ -418,7 +392,7 @@ def home():
   <div class="wrap">
     <div class="sec-head">
       <div><p class="kicker reveal">Cómo trabajamos</p><h2 id="proceso-t" class="reveal" style="--i:1">Cinco pasos, sin sorpresas.</h2></div>
-      <p class="lead reveal" style="--i:2">Cada etapa tiene un responsable y usted sabe en todo momento en qué está su remate.</p>
+      <p class="lead reveal" style="--i:2">Un responsable en cada etapa. Usted siempre sabe en qué va su remate.</p>
     </div>
     <ol class="steps"><span class="bar-fill" aria-hidden="true"></span>{steps}</ol>
   </div>
@@ -432,37 +406,16 @@ def home():
   </div>
 </section>
 
-<section class="sec paper" aria-labelledby="quien-t">
-  <div class="wrap">
-    <div class="sec-head">
-      <div><p class="kicker reveal">Para quién</p><h2 id="quien-t" class="reveal" style="--i:1">Asesoría a la medida de cada comprador.</h2></div>
-      <p class="lead reveal" style="--i:2">Inversionistas, empresas y fondos que compran en remates con frecuencia, y personas que buscan su propiedad.</p>
-    </div>
-    <div class="who">{who}</div>
-  </div>
-</section>
-
-<section class="sec dark on-dark" aria-labelledby="confianza-t">
-  <div class="wrap trust">
-    <figure class="photo reveal">{tall_pic("llaves", "92vw")}</figure>
-    <div>
-      <p class="kicker reveal">Transparencia</p>
-      <h2 id="confianza-t" class="reveal" style="--i:1">Remates claros, de principio a fin.</h2>
-      <p class="lead reveal" style="--i:2;margin-top:20px">Sabemos que muchas personas desconfían de los remates. Por eso trabajamos con reglas simples que usted puede verificar.</p>
-      <ul class="pledges">{pledges}</ul>
-    </div>
-  </div>
-</section>
 
 <section class="sec" id="equipo" aria-labelledby="equipo-t">
   <div class="wrap">
     <div class="sec-head">
       <div><p class="kicker reveal">Equipo</p><h2 id="equipo-t" class="reveal" style="--i:1">Abogados dedicados al derecho inmobiliario.</h2></div>
-      <p class="lead reveal" style="--i:2">Abogados con experiencia en estudios de títulos, litigación civil y tramitación de remates.</p>
+      <p class="lead reveal" style="--i:2">Estudios de títulos, litigación civil y tramitación de remates.</p>
     </div>
     <div class="team">{team}</div>
     <div class="alliance reveal">
-      <p><b>Alianza con {esc(CFG['estudio_aliado'])}.</b> Para todo lo que va más allá del remate, como litigios civiles y comerciales, particiones o regularizaciones, trabajamos junto a este estudio especializado en derecho civil, inmobiliario y comercial.</p>
+      <p><b>En alianza con {esc(CFG['estudio_aliado'])}</b> para litigios civiles y comerciales, particiones y regularizaciones.</p>
       <a class="link" href="{CFG['estudio_aliado_url']}" rel="noopener">Conocer el estudio {ICO['arrow']}</a>
     </div>
   </div>
@@ -473,7 +426,7 @@ def home():
     <div class="faq-side">
       <p class="kicker reveal">Preguntas frecuentes</p>
       <h2 id="faq-t" class="reveal" style="--i:1">Lo que conviene saber antes de un remate.</h2>
-      <p class="lead reveal" style="--i:2">Si quiere el detalle de cada etapa, revise nuestra guía paso a paso.</p>
+      <p class="lead reveal" style="--i:2">El detalle de cada etapa está en nuestra guía.</p>
       <a class="link reveal" style="--i:3" href="/guia-remate-judicial/">Leer la guía {ICO['arrow']}</a>
     </div>
     {faq_html()}
@@ -485,7 +438,7 @@ def home():
     <div>
       <p class="kicker reveal">Contacto</p>
       <h2 id="contacto-t" class="reveal" style="--i:1">Agende una reunión con nuestro equipo.</h2>
-      <p class="lead reveal" style="--i:2">Cuéntenos qué remate le interesa o qué tipo de propiedad busca. Lo contactamos para coordinar una reunión, presencial o por videollamada.</p>
+      <p class="lead reveal" style="--i:2">Cuéntenos qué busca y coordinamos una reunión, presencial o por videollamada.</p>
       <div class="contact-info">
         <a class="reveal" href="{wa_link()}" rel="noopener"><span class="ci">{ICO['wa']}</span><span><b>WhatsApp</b>La forma más rápida de contactarnos</span></a>
         <a class="reveal" style="--i:1" href="tel:{CFG['telefono_href']}"><span class="ci">{ICO['phone']}</span><span><b>{esc(CFG['telefono'])}</b>Lunes a viernes</span></a>

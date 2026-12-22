@@ -13,10 +13,15 @@
   "comuna": "Santiago",
   "region": "Región Metropolitana",
   "pais": "CL",
-  "remates_tramitados": "3.000",
-  "_remates_nota": "PENDIENTE: cifra dicha por el cliente en audio («más de 3.000 remates tramitados»). Debe confirmarla por escrito antes de publicar el sitio.",
+  "remates_tramitados": "2.000",
+  "_remates_nota": "Correo de gerencia del 15-12-2026: «aproximadamente 2.000 remates judiciales». En audio el cliente dijo «más de 2.000, 3.000». PENDIENTE: confirmar la cifra final.",
   "mapa": "https://maps.google.com/?q=Santa+Luc%C3%ADa+270,+Santiago,+Chile",
   "estudio_aliado": "Cáceres & Camiruaga Abogados",
   "estudio_aliado_url": "https://www.caceresycamiruaga.cl/",
-  "_numero_uno_nota": "Aprobado por el cliente por audio: respalda «número uno» porque representan a los tres mayores inversionistas del rubro y tienen numerosas causas exitosas."
+  "_numero_uno_nota": "Aprobado por el cliente por audio: respalda «número uno» porque representan a los tres mayores inversionistas del rubro y tienen numerosas causas exitosas.",
+  "patrocinios": "2.500",
+  "anos_trayectoria": "10",
+  "precarios_arriendos": "200",
+  "_cifras_nota": "Correo de gerencia del 15-12-2026: más de 2.500 patrocinios, 10 años de trayectoria y más de 200 asuntos de precario y arrendamiento.",
+  "_causas_nota": "PENDIENTE antes de publicar en el dominio: rol exacto del estudio en cada causa y autorización de los clientes. La prensa nombra a otro abogado a cargo de la defensa del ministro Rabat: precisar la participación. Rol 8698-2020: confirmar número y tribunal (el correo dice «IC»)."
 }

@@ -26,16 +26,15 @@
   /* ---------- la cifra de la portada cuenta hasta su valor ---------- */
   // El número real ya está en el HTML (buscadores, lectores de pantalla, sin JS);
   // la animación solo lo recorre desde cero cuando la portada aparece.
-  const counter = document.querySelector('.hero .count');
-  if (counter && !reduce) {
-    const to = +counter.dataset.to;
-    const fmt = v => '+' + Math.round(v).toLocaleString('es-CL');
-    counter.textContent = fmt(0);
+  const counters = [...document.querySelectorAll('.hero .count')];
+  if (counters.length && !reduce) {
+    const draw = (el, k) => { el.textContent = el.dataset.pre + Math.round(el.dataset.to * k).toLocaleString('es-CL'); };
+    counters.forEach(el => draw(el, 0));
     const run = () => {
       const t0 = performance.now(), dur = 1800;
       const step = now => {
         const k = Math.min(1, (now - t0) / dur);
-        counter.textContent = fmt(to * (1 - Math.pow(1 - k, 4)));
+        counters.forEach(el => draw(el, 1 - Math.pow(1 - k, 4)));
         if (k < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);

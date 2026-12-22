@@ -105,8 +105,8 @@ def intro_html():
 </div>"""
 
 
-NAV = [("/#inversionistas", "Inversionistas"), ("/#servicios", "Servicios"), ("/#equipo", "Equipo"),
-       ("/guia-remate-judicial/", "Guía"), ("/#preguntas", "Preguntas")]
+NAV = [("/#inversionistas", "Inversionistas"), ("/#servicios", "Servicios"), ("/#causas", "Causas"), ("/#equipo", "Equipo"),
+       ("/guia-remate-judicial/", "Guía")]
 
 
 PHOTOS = {"hero": (1800, 900, 1018), "columnas": (1600, 800, 1062), "llaves": (1100, 640, 730),
@@ -236,6 +236,15 @@ REGIONES = ["Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquim
 
 
 
+# Hitos que pidió destacar gerencia. Ver «_causas_nota» en site.json antes de publicar.
+CASES = [
+    ("Litigación", "Tramitación de la causa Luksic"),
+    ("Operación inmobiliaria", "Tramitación de la compra de un parque nacional"),
+    ("Tribunal Constitucional", "Alegatos en la causa Rol 8698-2020"),
+    ("Acusación constitucional", "Participación en la defensa del ministro Rabat"),
+    ("Ley «Devuélveme mi casa»", "Entre los primeros en presentar acciones"),
+]
+
 TEAM = [
     ("FC", "Felipe Cáceres Carreño", "Socio fundador", "Magíster en Derecho Inmobiliario y Registral. Juez partidor ante la Corte de Apelaciones de Santiago."),
     ("JC", "José Pablo Camiruaga Zamorano", "Abogado · Gerente legal", "Dirige la estrategia legal de cada caso."),
@@ -306,7 +315,7 @@ def org_jsonld():
         "telephone": CFG["telefono"],
         "address": {"@type": "PostalAddress", "streetAddress": CFG["direccion"], "addressLocality": CFG["comuna"],
                     "addressRegion": CFG["region"], "addressCountry": CFG["pais"]},
-        "slogan": "Los abogados número uno en remates judiciales en todo Chile",
+        "slogan": "Somos los número uno en remates judiciales en todo Chile",
         "areaServed": [{"@type": "Country", "name": "Chile"}] + [{"@type": "AdministrativeArea", "name": f"Región de {r}" if r != "Metropolitana" else "Región Metropolitana de Santiago"} for r in REGIONES],
         "knowsAbout": ["Remates judiciales", "Derecho inmobiliario", "Estudio de títulos", "Juicio ejecutivo", "Inscripción en el Conservador de Bienes Raíces"],
         "founder": {"@type": "Person", "name": "Felipe Cáceres Carreño", "jobTitle": "Socio fundador",
@@ -329,17 +338,20 @@ def home():
     team = "".join(
         f'<article class="person reveal" style="--i:{i}"><div class="ini" aria-hidden="true">{ini}</div><h3>{esc(n)}</h3><p class="role">{esc(r)}</p><p>{esc(b)}</p></article>'
         for i, (ini, n, r, b) in enumerate(TEAM))
-    n_int = int(N.replace(".", ""))
-    stats = (f'<div class="stat" style="--i:0"><b><span class="count" data-to="{n_int}">+{N}</span></b><span>remates judiciales tramitados</span></div>'
-             '<div class="stat" style="--i:1"><b>Todo Chile</b><span>Tribunales y conservadores de todas las regiones</span></div>'
-             '<div class="stat" style="--i:2"><b>Un solo equipo</b><span>Del análisis de la oportunidad a la entrega de llaves</span></div>')
+    def stat(i, value, label, pre="+", post=""):
+        return (f'<div class="stat" style="--i:{i}"><b><span class="count" data-to="{int(value.replace(".", ""))}" data-pre="{pre}">{pre}{value}</span>{post}</b>'
+                f'<span>{label}</span></div>')
+    stats = (stat(0, N, "remates judiciales") + stat(1, CFG["patrocinios"], "patrocinios judiciales")
+             + stat(2, CFG["anos_trayectoria"], "de trayectoria profesional", pre="", post=" años")
+             + stat(3, CFG["precarios_arriendos"], "asuntos de precario y arrendamiento"))
+    cases = "".join(f'<li class="reveal" style="--i:{i % 3}"><span>{esc(t)}</span><h3>{esc(d)}</h3></li>' for i, (t, d) in enumerate(CASES))
 
     body = f"""
 <section class="hero on-dark" aria-labelledby="hero-title">
   <div class="bg">{pic("hero", "100vw", lazy=False)}</div>
   <div class="wrap">
-    <p class="kicker rise" style="--i:0">Abogados especialistas en remates judiciales</p>
-    <h1 id="hero-title" class="rise" style="--i:1">Los abogados número uno en remates judiciales <em>en todo Chile.</em></h1>
+    <p class="kicker rise" style="--i:0">Los mejores en la materia</p>
+    <h1 id="hero-title" class="rise" style="--i:1">Somos los número uno en remates judiciales <em>en todo Chile.</em></h1>
     <p class="lead rise" style="--i:2">Le decimos qué oportunidades convienen, lo representamos en la subasta y llevamos la propiedad hasta su inscripción y entrega.</p>
     <div class="ctas rise" style="--i:3">
       <a class="btn" href="#contacto">Agendar una reunión {ICO['arrow']}</a>
@@ -353,16 +365,26 @@ def home():
   <div class="wrap about">
     <figure class="photo reveal">{tall_pic("sala", "92vw")}</figure>
     <div>
-      <p class="kicker reveal">El estudio</p>
-      <h2 id="estudio-t" class="reveal" style="--i:1">Especialistas en remates, no generalistas.</h2>
-      <p class="lead reveal" style="--i:2">Un remate se gana o se pierde en el expediente, los títulos y los plazos. Por eso lo llevamos completo, con un solo equipo.</p>
+      <p class="kicker reveal">Por qué nosotros</p>
+      <h2 id="estudio-t" class="reveal" style="--i:1">Los mejores abogados jóvenes del mercado.</h2>
+      <p class="lead reveal" style="--i:2">Número uno en confianza. Líderes y referentes en remates judiciales.</p>
       <ul class="checks reveal" style="--i:3">
-        <li>{ICO['check']}<span>Asesoramos a inversionistas, empresas, fondos y personas.</span></li>
-        <li>{ICO['check']}<span>Nunca manejamos su dinero: todo se deposita a la orden del tribunal.</span></li>
-        <li>{ICO['check']}<span>En alianza con {esc(CFG['estudio_aliado'])}.</span></li>
+        <li>{ICO['check']}<span>Alta preparación y amplia experiencia en litigación.</span></li>
+        <li>{ICO['check']}<span>Atención cercana, personalizada y participativa.</span></li>
+        <li>{ICO['check']}<span>Acompañamiento constante durante todo el proceso.</span></li>
       </ul>
       <a class="link reveal" style="--i:4" href="#equipo">Conocer al equipo {ICO['arrow']}</a>
     </div>
+  </div>
+</section>
+
+<section class="sec dark on-dark" id="causas" aria-labelledby="causas-t">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="kicker reveal">Causas destacadas</p><h2 id="causas-t" class="reveal" style="--i:1">Litigantes reconocidos en causas de alta relevancia.</h2></div>
+      <p class="lead reveal" style="--i:2">Con un alto índice de resultados favorables ante la Corte de Apelaciones.</p>
+    </div>
+    <ul class="cases">{cases}</ul>
   </div>
 </section>
 
@@ -398,10 +420,10 @@ def home():
   </div>
 </section>
 
-<section class="band on-dark" aria-label="Remates tramitados">
+<section class="band on-dark" aria-label="La primera opción en remates judiciales">
   <div class="bg">{pic("columnas", "100vw")}</div>
   <div class="wrap">
-    <blockquote class="reveal">Más de {N} remates tramitados. <em>El próximo puede ser el suyo.</em></blockquote>
+    <blockquote class="reveal">La primera opción <em>en remates judiciales.</em></blockquote>
     <a class="btn reveal" style="--i:1" href="#contacto">Agendar una reunión {ICO['arrow']}</a>
   </div>
 </section>
@@ -454,7 +476,7 @@ def home():
     site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": CFG["nombre"], "url": D + "/", "inLanguage": "es-CL",
                "publisher": {"@id": D + "/#organizacion"}}
     page("/", "Abogados Remates Judiciales | N.º 1 en remates en todo Chile",
-         f"Abogados número uno en remates judiciales en todo Chile. Más de {N} remates tramitados. Especialistas para inversionistas, de la subasta a la entrega.",
+         f"Somos los número uno en remates judiciales en todo Chile. Más de {N} remates, {CFG['patrocinios']} patrocinios judiciales y {CFG['anos_trayectoria']} años de trayectoria.",
          body, [org_jsonld(), site_ld, faq_ld], intro=True)
 
 

@@ -123,11 +123,19 @@ h3 { font-size: clamp(21px, 2.1vw, 26px); line-height: 1.22; }
 .stage-item b { display: block; font: 400 21px/1.2 var(--serif); color: var(--white); margin-bottom: 4px; }
 .stage-item span { font-size: 13.5px; color: #CBCFE0; line-height: 1.5; display: block; }
 /* cifras de la portada */
-.hero-strip .grid.stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hero-strip .grid.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .stat { padding: 26px 26px 32px 0; }
 .stat + .stat { padding-left: 30px; border-left: 1px solid var(--line-d); }
 .stat b { display: block; font: 400 clamp(30px, 3.2vw, 44px)/1.05 var(--serif); color: var(--white); margin-bottom: 8px; letter-spacing: -.01em; }
 .stat:first-child b { color: var(--acc-l); }
+.stat b { white-space: nowrap; }
+/* causas destacadas */
+.cases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--line-d); border: 1px solid var(--line-d); }
+.cases li { grid-column: span 2; background: var(--navy); padding: 34px 32px 40px; }
+.cases li:nth-child(-n+2) { grid-column: span 3; }
+.cases span { display: block; font: 600 11.5px/1.5 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--acc-l); margin-bottom: 14px; }
+.cases h3 { margin: 0; color: var(--white); font-size: clamp(21px, 2vw, 25px); line-height: 1.25; text-wrap: balance; }
+.cases li:nth-child(-n+2) h3 { font-size: clamp(24px, 2.7vw, 34px); }
 .stat .count { font-variant-numeric: tabular-nums; }
 .stat > span { display: block; font-size: 13.5px; line-height: 1.5; color: #CBCFE0; max-width: 30ch; }
 /* llamado a reunión en la sección de inversionistas */
@@ -392,11 +400,13 @@ html.intro-out .intro .bot { transform: translateY(101%); transition: transform 
   .brand { width: 226px; }
   .hero-strip .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-strip .grid.stats { grid-template-columns: 1fr 1fr; }
-  .stat:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line-d); padding-bottom: 22px; }
-  .stat:nth-child(2) { padding-left: 0; border-left: 0; }
   .stat { padding: 20px 16px 24px 0; }
   .stat + .stat { padding-left: 16px; }
-  .stat:nth-child(2) { padding-left: 0; }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--line-d); }
+  .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cases li, .cases li:nth-child(-n+2) { grid-column: span 1; }
+  .cases li:last-child { grid-column: 1 / -1; }
   .stage-item:nth-child(3) { padding-left: 0; border-left: 0; }
   .stage-item:nth-child(n+3) { border-top: 1px solid var(--line-d); }
   .risks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -440,8 +450,10 @@ html.intro-out .intro .bot { transform: translateY(101%); transition: transform 
   .stage-item + .stage-item { padding-left: 14px; }
   .stage-item:nth-child(3) { padding-left: 0; }
   .stage-item b { font-size: 18px; }
-  .stat b { font-size: 25px; }
-  .stat:first-child b { font-size: 42px; }
+  .stat b { font-size: 34px; }
+  .cases { grid-template-columns: 1fr; }
+  .cases li, .cases li:nth-child(-n+2), .cases li:last-child { grid-column: auto; padding: 24px 22px 26px; }
+  .cases h3, .cases li:nth-child(-n+2) h3 { font-size: 22px; }
   .inv-cta { padding: 24px 22px; }
   .inv-cta .btn { width: 100%; justify-content: center; }
   .inv-actions { width: 100%; flex-direction: column-reverse; align-items: stretch; }

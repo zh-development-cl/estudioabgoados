@@ -183,7 +183,7 @@ def page(path, title, desc, body, jsonld, intro=False, og_type="website"):
 # ------------------------------------------------------------------ contenido
 
 SERVICES = [
-    ("Análisis", "Expediente, bases, precio mínimo y garantía. Le decimos si conviene antes de que ponga un peso."),
+    ("Análisis", "Expediente, bases, precio mínimo y garantía. Le decimos si conviene antes de que comprometa su dinero."),
     ("Títulos y deudas", "Hipotecas, embargos y deudas que siguen al inmueble, con el costo total en un informe."),
     ("Subasta", "Definimos la postura máxima y lo representamos en la audiencia, presencial o por videoconferencia."),
     ("Adjudicación", "Pago del saldo dentro del plazo, acta de remate y escritura pública."),
@@ -205,6 +205,10 @@ CASES = [
     ("Acusación constitucional al ministro Rabat", "Participación en la defensa"),
     ("Ley «Devuélveme mi casa»", "Entre los primeros en presentar acciones"),
 ]
+
+# Elementos diferenciadores (punto 4 del correo de gerencia)
+WHY = ["Alto nivel de preparación y capacidad profesional.", "Amplia experiencia en litigación.",
+       "Atención cercana, personalizada y participativa.", "Acompañamiento constante durante todo el proceso judicial."]
 
 TEAM = [
     ("FC", "Felipe Cáceres Carreño", "Socio fundador", "Magíster en Derecho Inmobiliario y Registral. Juez partidor ante la Corte de Apelaciones de Santiago."),
@@ -310,6 +314,7 @@ def home():
                 f'<span>{label}</span></div>')
     steps = "".join(f'<li><h3>{esc(t)}</h3><p>{esc(d)}</p></li>' for t, d in SERVICES)
     cases = "".join(f'<li class="reveal"><h3>{esc(t)}</h3><p>{esc(d)}</p></li>' for t, d in CASES)
+    why = "".join(f'<li class="reveal">{esc(t)}</li>' for t in WHY)
     team = "".join(f'<li class="reveal"><h3>{esc(n)}</h3><p class="role">{esc(r)}</p><p>{esc(b)}</p></li>' for _, n, r, b in TEAM)
 
     body = f"""
@@ -342,9 +347,19 @@ def home():
   <div class="wrap">
     <div class="head2">
       <h2 id="causas-t" class="reveal">Litigantes reconocidos en causas de alta relevancia.</h2>
-      <p class="lead reveal">Con un alto índice de resultados favorables ante la Corte de Apelaciones.</p>
+      <p class="lead reveal">Alto nivel de tramitación de causas y alto índice de resultados favorables ante la Corte de Apelaciones.</p>
     </div>
     <ul class="cases">{cases}</ul>
+  </div>
+</section>
+
+<section class="sec mist" id="por-que" aria-labelledby="pq-t">
+  <div class="wrap">
+    <div class="head2">
+      <h2 id="pq-t" class="reveal">Líderes y referentes en remates judiciales.</h2>
+      <p class="lead reveal">La primera opción para quien compra en remate, por la calidad y excelencia de nuestro servicio.</p>
+    </div>
+    <ul class="why">{why}</ul>
   </div>
 </section>
 
@@ -376,7 +391,7 @@ def home():
   <div class="wrap">
     <div class="head2">
       <h2 id="equipo-t" class="reveal">Los mejores abogados jóvenes del mercado.</h2>
-      <p class="lead reveal">Número uno en confianza. Atención cercana y acompañamiento constante durante todo el proceso.</p>
+      <p class="lead reveal">Número uno en confianza. Compromiso, profesionalismo y seguridad en cada causa.</p>
     </div>
     <ul class="team">{team}</ul>
     <p class="ally reveal">En alianza con <a href="{CFG['estudio_aliado_url']}" rel="noopener">{esc(CFG['estudio_aliado'])}</a> para litigios civiles y comerciales, particiones y regularizaciones.</p>

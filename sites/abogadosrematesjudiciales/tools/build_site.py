@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 PUB = os.path.join(SITE, "public")
 CFG = json.load(open(os.path.join(HERE, "site.json"), encoding="utf-8"))
+CHILE = json.load(open(os.path.join(HERE, "chile.json"), encoding="utf-8"))
 INTRO = json.load(open(os.path.join(HERE, "intro-parts.json"), encoding="utf-8"))
 TODAY = date.today().isoformat()
 D = CFG["dominio"]
@@ -39,14 +40,9 @@ ASSET_V = _asset_version()
 # ------------------------------------------------------------------ íconos
 
 ICO = {
-    "arrow": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
     "wa": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.8l5.1-1.3A9.7 9.7 0 1 0 12 2.2Zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.2-.2-.5-.3Z"/></svg>',
     "phone": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>',
     "pin": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>',
-    "check": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9"/></svg>',
-    "home": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 22 24 8l17 14"/><path d="M11 19v20h26V19"/><path d="M20 39V28h8v11"/></svg>',
-    "chart": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 40h34"/><path d="M11 33l9-9 7 6 13-14"/><path d="M33 16h7v7"/></svg>',
-    "build": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 40V12l16-5v33M25 18l14 4v18M6 40h36"/><path d="M14 16v2M19 15v2M14 23v2M19 22v2M14 30v2M19 29v2M30 26v2M34 27v2M30 32v2M34 33v2"/></svg>',
 }
 
 # ------------------------------------------------------------------ marco común
@@ -92,7 +88,7 @@ def head(title, desc, path, jsonld, og_type="website"):
 <link rel="preload" href="/assets/fonts/pagella-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/montserrat-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={ASSET_V}">
-<script>try{{if(!sessionStorage.getItem('arj-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.intro==='1')document.documentElement.classList.add('play-intro')}}catch(e){{}}</script>
+<script>document.documentElement.classList.add('js');try{{if(!sessionStorage.getItem('arj-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.intro==='1')document.documentElement.classList.add('play-intro')}}catch(e){{}}</script>
 {ld}
 </head>"""
 
@@ -105,27 +101,8 @@ def intro_html():
 </div>"""
 
 
-NAV = [("/#inversionistas", "Inversionistas"), ("/#servicios", "Servicios"), ("/#causas", "Causas"), ("/#equipo", "Equipo"),
+NAV = [("/#inversionistas", "Inversionistas"), ("/#causas", "Causas"), ("/#cobertura", "Cobertura"), ("/#equipo", "Equipo"),
        ("/guia-remate-judicial/", "Guía")]
-
-
-PHOTOS = {"hero": (1800, 900, 1018), "columnas": (1600, 800, 1062), "llaves": (1100, 640, 730),
-          "expediente": (1100, 640, 730), "sala": (1100, 640, 730), "calle": (1100, 640, 730)}
-
-
-def pic(name, sizes, alt="", lazy=True):
-    """<img> con dos tamaños WebP. Las fotos son de ambiente; no retratan al equipo ni la oficina."""
-    big, small, h = PHOTOS[name]
-    load = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
-    return (f'<img src="/assets/fotos/{name}-{big}.webp" srcset="/assets/fotos/{name}-{small}.webp {small}w, '
-            f'/assets/fotos/{name}-{big}.webp {big}w" sizes="{sizes}" width="{big}" height="{h}" alt="{esc(alt)}"{load}>')
-
-
-def tall_pic(name, sizes_mobile):
-    """Foto lateral: recorte vertical 4:5 en escritorio y la foto horizontal en pantallas angostas."""
-    return (f'<picture><source media="(min-width: 1021px)" srcset="/assets/fotos/{name}-v-560.webp 560w, '
-            f'/assets/fotos/{name}-v-1000.webp 1000w" sizes="480px" width="1000" height="1250">'
-            f'{pic(name, sizes_mobile)}</picture>')
 
 
 def header():
@@ -144,7 +121,7 @@ def header():
 </header>
 <nav class="mnav" id="menu-movil" aria-label="Menú">
   {mlinks}
-  <a class="btn" href="/#contacto">Agendar una reunión {ICO['arrow']}</a>
+  <a class="btn" href="/#contacto">Agendar una reunión</a>
   <div class="info">
     <a href="tel:{CFG['telefono_href']}">{esc(CFG['telefono'])}</a>
     <a href="{wa_link()}" rel="noopener">WhatsApp</a>
@@ -160,13 +137,13 @@ def footer():
     <div class="foot-grid">
       <div>
         <img src="/assets/img/logo-horizontal-negativo.svg" alt="{esc(CFG['nombre'])}" width="284" height="56" loading="lazy">
-        <p>Abogados especialistas en remates judiciales de inmuebles, con más de {N} remates tramitados en todo Chile. Del análisis de la oportunidad a la entrega de la propiedad.</p>
+        <p>Los número uno en remates judiciales en todo Chile.</p>
       </div>
-      <div><h2 class="fh">Servicios</h2><ul>
-        <li><a href="/#servicios">Análisis de remates</a></li>
-        <li><a href="/#servicios">Estudio de títulos</a></li>
-        <li><a href="/#servicios">Representación en la subasta</a></li>
-        <li><a href="/#servicios">Inscripción y entrega</a></li>
+      <div><h2 class="fh">El estudio</h2><ul>
+        <li><a href="/#inversionistas">Para inversionistas</a></li>
+        <li><a href="/#causas">Causas destacadas</a></li>
+        <li><a href="/#cobertura">Cobertura</a></li>
+        <li><a href="/#equipo">Equipo</a></li>
       </ul></div>
       <div><h2 class="fh">Recursos</h2><ul>
         <li><a href="/invertir-en-remates-judiciales/">Invertir en remates judiciales</a></li>
@@ -193,8 +170,6 @@ def footer():
 def page(path, title, desc, body, jsonld, intro=False, og_type="website"):
     attr = ' data-intro="1"' if intro else ""
     doc = head(title, desc, path, jsonld, og_type).replace('<html lang="es-CL">', f'<html lang="es-CL"{attr}>')
-    if intro:
-        doc = doc.replace('<link rel="stylesheet"', '<link rel="preload" as="image" type="image/webp" href="/assets/fotos/hero-1800.webp" imagesrcset="/assets/fotos/hero-900.webp 900w, /assets/fotos/hero-1800.webp 1800w" imagesizes="100vw" fetchpriority="high">\n<link rel="stylesheet"', 1)
     doc += "\n<body>\n" + (intro_html() if intro else "") + header() + f'\n<main id="contenido">\n{body}\n</main>\n' + footer() + "\n</body>\n</html>\n"
     doc = re.sub(r'(/assets/(?:img|fotos)/[\w./-]+\.(?:svg|webp|png)|/(?:favicon|apple-touch-icon)[\w.-]*\.(?:svg|png))', rf'\1?v={ASSET_V}', doc)
     out = os.path.join(PUB, path.strip("/"), "index.html") if path != "/" else os.path.join(PUB, "index.html")
@@ -208,40 +183,26 @@ def page(path, title, desc, body, jsonld, intro=False, og_type="website"):
 # ------------------------------------------------------------------ contenido
 
 SERVICES = [
-    ("Análisis de la oportunidad", "Expediente, bases, precio mínimo y garantía: sabe qué compra antes de ofrecer."),
-    ("Estudio de títulos y deudas", "Hipotecas, embargos, prohibiciones y deudas que siguen al inmueble."),
-    ("Representación en la subasta", "Postura máxima, garantía y audiencia, presencial o por videoconferencia."),
-    ("Adjudicación y escritura", "Pago del saldo dentro del plazo, acta de remate y escritura pública."),
-    ("Inscripción y alzamientos", "La propiedad a su nombre en el Conservador, sin los gravámenes que se alzan."),
-    ("Entrega del inmueble", "Si está ocupada, pedimos la entrega al tribunal hasta que usted tenga las llaves."),
+    ("Análisis", "Expediente, bases, precio mínimo y garantía. Le decimos si conviene antes de que ponga un peso."),
+    ("Títulos y deudas", "Hipotecas, embargos y deudas que siguen al inmueble, con el costo total en un informe."),
+    ("Subasta", "Definimos la postura máxima y lo representamos en la audiencia, presencial o por videoconferencia."),
+    ("Adjudicación", "Pago del saldo dentro del plazo, acta de remate y escritura pública."),
+    ("Inscripción", "La propiedad a su nombre en el Conservador de Bienes Raíces."),
+    ("Entrega", "Si está ocupada, pedimos la entrega al tribunal hasta que usted tenga las llaves."),
 ]
 
-INVEST = [
-    ("Filtramos las oportunidades", "Le decimos qué remates convienen y cuáles no, antes de que ponga un peso."),
-    ("Números claros", "Costo total, plazos, riesgos y una postura máxima recomendada, en un informe."),
-    ("Ejecución en todo Chile", "Subasta, adjudicación, inscripción y entrega en cualquier región."),
-    ("Volumen sin perder control", "Llevamos en paralelo todas sus adjudicaciones, hasta la entrega."),
-]
 
-STEPS = [
-    ("Reunión", "Revisamos el remate o el tipo de propiedad que busca."),
-    ("Informe", "Riesgos, costos y postura recomendada."),
-    ("Subasta", "Garantía y representación en la audiencia."),
-    ("Adjudicación", "Pago del saldo y escritura."),
-    ("Inscripción y entrega", "A su nombre y con las llaves en la mano."),
-]
 
-REGIONES = ["Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquimbo", "Valparaíso", "Metropolitana",
-            "O'Higgins", "Maule", "Ñuble", "Biobío", "La Araucanía", "Los Ríos", "Los Lagos", "Aysén", "Magallanes"]
+REGIONES = [r["n"].replace("’", "'") for r in CHILE["regions"]]
 
 
 
 # Hitos que pidió destacar gerencia. Ver «_causas_nota» en site.json antes de publicar.
 CASES = [
-    ("Litigación", "Tramitación de la causa Luksic"),
-    ("Operación inmobiliaria", "Tramitación de la compra de un parque nacional"),
+    ("Causa Luksic", "Tramitación judicial"),
+    ("Compra de un parque nacional", "Tramitación de la operación"),
     ("Tribunal Constitucional", "Alegatos en la causa Rol 8698-2020"),
-    ("Acusación constitucional", "Participación en la defensa del ministro Rabat"),
+    ("Acusación constitucional al ministro Rabat", "Participación en la defensa"),
     ("Ley «Devuélveme mi casa»", "Entre los primeros en presentar acciones"),
 ]
 
@@ -259,10 +220,6 @@ FAQ = [
      ["Sí, en tribunales y conservadores de las 16 regiones de Chile. Muchas audiencias se hacen por videoconferencia, según lo que disponga cada tribunal."]),
     ("¿Conviene invertir en remates judiciales?",
      ["Sí, cuando se compra bajo el valor de mercado y se calcula el costo total antes de ofrecer: precio, deudas, gastos, plazos y una eventual ocupación."]),
-    ("¿Cuánto hay que dejar de garantía?",
-     ["La fijan las bases de cada remate, normalmente un porcentaje del precio mínimo. Si no se adjudica, se devuelve; si se adjudica y el saldo no se paga a tiempo, se puede perder."]),
-    ("¿Se puede comprar con crédito hipotecario?",
-     ["En algunos casos, pero el plazo para pagar el saldo suele ser corto. El financiamiento tiene que estar resuelto con el banco antes de ofrecer."]),
     ("¿La propiedad queda libre de deudas?",
      ["No siempre. Algunos gravámenes se alzan con la adjudicación, pero deudas como contribuciones o gastos comunes pueden seguir a la propiedad. Las revisamos antes de que ofrezca."]),
     ("¿Qué pasa si la propiedad está ocupada?",
@@ -274,7 +231,7 @@ FAQ = [
 
 def faq_html():
     items = "".join(
-        f'<details class="reveal" style="--i:{i}"><summary>{esc(q)}<i aria-hidden="true"></i></summary><div class="ans">{"".join(f"<p>{esc(p)}</p>" for p in a)}</div></details>'
+        f'<details><summary>{esc(q)}<i aria-hidden="true"></i></summary><div class="ans">{"".join(f"<p>{esc(p)}</p>" for p in a)}</div></details>'
         for i, (q, a) in enumerate(FAQ))
     return f'<div class="faq-list">{items}</div>'
 
@@ -296,7 +253,7 @@ def contact_form():
   </div>
   <div class="form-foot">
     <small>Al enviar acepta nuestra <a href="/privacidad/">política de privacidad</a>. Sus datos solo se usan para responderle.</small>
-    <button class="btn" type="submit">Solicitar reunión {ICO['arrow']}</button>
+    <button class="btn" type="submit">Solicitar reunión</button>
   </div>
 </form>"""
 
@@ -327,145 +284,125 @@ def org_jsonld():
     }
 
 
+def figure():
+    """El «1» que se transforma en Chile. El HTML trae Chile terminado; site.js parte del «1»."""
+    parts = "".join(f'<path style="--i:{i}" d="{r["cl"]}" data-one="{r["one"]}" data-n="{esc(r["n"])}" data-y="{r["c"][1] / 20:.1f}"/>'
+                    for i, r in enumerate(CHILE["regions"]))
+    isl = "".join(r["is"] for r in CHILE["regions"])
+    return (f'<div class="fig" role="img" aria-label="Un número uno que se convierte en el mapa de Chile">'
+            f'<svg viewBox="-6 -6 512 2012" aria-hidden="true"><path class="isl" d="{isl}"/>{parts}</svg><span class="fig-tag" aria-hidden="true"></span></div>')
+
+
+def coverage():
+    """Mapa con las 16 regiones y sus nombres a la derecha, unidos por una línea."""
+    row = 2000 / 16
+    regs = "".join(f'<g data-r="{i}"><path d="{r["cl"]}{r["is"]}"/></g>' for i, r in enumerate(CHILE["regions"]))
+    lead = "".join(f'<path data-r="{i}" d="M{r["c"][0]} {r["c"][1]}L530 {row * (i + .5):.0f}H588"/>' for i, r in enumerate(CHILE["regions"]))
+    names = "".join(f'<li data-r="{i}">{esc(r["n"])}</li>' for i, r in enumerate(CHILE["regions"]))
+    return (f'<div class="cov"><svg viewBox="-6 -6 596 2012" aria-hidden="true"><g class="regs">{regs}</g><g class="lead-l">{lead}</g></svg>'
+            f'<ol class="names">{names}</ol></div>')
+
+
 def home():
-    services = "".join(
-        f'<div class="service reveal" style="--i:{i % 3}"><span class="n">{i + 1:02d}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>'
-        for i, (t, d) in enumerate(SERVICES))
-    invest = "".join(
-        f'<div class="risk reveal" style="--i:{i}"><span class="n">{i + 1:02d}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>'
-        for i, (t, d) in enumerate(INVEST))
-    steps = "".join(f'<li style="--i:{i}"><div><h3>{esc(t)}</h3><p>{esc(d)}</p></div></li>' for i, (t, d) in enumerate(STEPS))
-    team = "".join(
-        f'<article class="person reveal" style="--i:{i}"><div class="ini" aria-hidden="true">{ini}</div><h3>{esc(n)}</h3><p class="role">{esc(r)}</p><p>{esc(b)}</p></article>'
-        for i, (ini, n, r, b) in enumerate(TEAM))
-    def stat(i, value, label, pre="+", post=""):
-        return (f'<div class="stat" style="--i:{i}"><b><span class="count" data-to="{int(value.replace(".", ""))}" data-pre="{pre}">{pre}{value}</span>{post}</b>'
+    def num(value, label, pre="+", post="", cls=""):
+        plus = f"<i>{pre}</i>" if pre else ""
+        return (f'<div class="num {cls}"><b>{plus}<span class="count" data-to="{int(value.replace(".", ""))}">{value}</span>{post}</b>'
                 f'<span>{label}</span></div>')
-    stats = (stat(0, N, "remates judiciales") + stat(1, CFG["patrocinios"], "patrocinios judiciales")
-             + stat(2, CFG["anos_trayectoria"], "de trayectoria profesional", pre="", post=" años")
-             + stat(3, CFG["precarios_arriendos"], "asuntos de precario y arrendamiento"))
-    cases = "".join(f'<li class="reveal" style="--i:{i % 3}"><span>{esc(t)}</span><h3>{esc(d)}</h3></li>' for i, (t, d) in enumerate(CASES))
+    steps = "".join(f'<li><h3>{esc(t)}</h3><p>{esc(d)}</p></li>' for t, d in SERVICES)
+    cases = "".join(f'<li class="reveal"><h3>{esc(t)}</h3><p>{esc(d)}</p></li>' for t, d in CASES)
+    team = "".join(f'<li class="reveal"><h3>{esc(n)}</h3><p class="role">{esc(r)}</p><p>{esc(b)}</p></li>' for _, n, r, b in TEAM)
 
     body = f"""
-<section class="hero on-dark" aria-labelledby="hero-title">
-  <div class="bg">{pic("hero", "100vw", lazy=False)}</div>
-  <div class="wrap">
-    <p class="kicker rise" style="--i:0">Los mejores en la materia</p>
-    <h1 id="hero-title" class="rise" style="--i:1">Somos los número uno en remates judiciales <em>en todo Chile.</em></h1>
-    <p class="lead rise" style="--i:2">Le decimos qué oportunidades convienen, lo representamos en la subasta y llevamos la propiedad hasta su inscripción y entrega.</p>
-    <div class="ctas rise" style="--i:3">
-      <a class="btn" href="#contacto">Agendar una reunión {ICO['arrow']}</a>
-      <a class="btn ghost" href="{wa_link()}" rel="noopener" aria-label="WhatsApp">{ICO['wa']} <span>WhatsApp</span></a>
+<section class="hero dark" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-tx">
+      <h1 id="hero-title" class="rise"><span class="ln"><i>Somos los </i><i class="hl one">número uno </i></span><span class="ln"><i>en remates </i><i>judiciales </i></span><span class="ln hl all">en todo Chile.</span></h1>
+      <p class="lead rise" style="--i:1">Los mejores abogados en la materia, de la subasta a las llaves de su propiedad.</p>
+      <div class="ctas rise" style="--i:2">
+        <a class="btn" href="#contacto">Agendar una reunión</a>
+        <a class="btn ghost" href="{wa_link()}" rel="noopener">{ICO['wa']}<span>WhatsApp</span></a>
+      </div>
     </div>
+    {figure()}
   </div>
-  <div class="hero-strip rise" style="--i:4"><div class="wrap"><div class="grid stats">{stats}</div></div></div>
 </section>
 
-<section class="sec" id="estudio" aria-labelledby="estudio-t">
-  <div class="wrap about">
-    <figure class="photo reveal">{tall_pic("sala", "92vw")}</figure>
-    <div>
-      <p class="kicker reveal">Por qué nosotros</p>
-      <h2 id="estudio-t" class="reveal" style="--i:1">Los mejores abogados jóvenes del mercado.</h2>
-      <p class="lead reveal" style="--i:2">Número uno en confianza. Líderes y referentes en remates judiciales.</p>
-      <ul class="checks reveal" style="--i:3">
-        <li>{ICO['check']}<span>Alta preparación y amplia experiencia en litigación.</span></li>
-        <li>{ICO['check']}<span>Atención cercana, personalizada y participativa.</span></li>
-        <li>{ICO['check']}<span>Acompañamiento constante durante todo el proceso.</span></li>
-      </ul>
-      <a class="link reveal" style="--i:4" href="#equipo">Conocer al equipo {ICO['arrow']}</a>
+<section class="nums" aria-label="Nuestra experiencia en cifras">
+  <div class="wrap">
+    {num(N, "remates judiciales", cls="big")}
+    <div class="num-row">
+      {num(CFG["patrocinios"], "patrocinios judiciales")}
+      {num(CFG["anos_trayectoria"], "de trayectoria profesional", pre="", post=" años")}
+      {num(CFG["precarios_arriendos"], "asuntos de precario y arrendamiento")}
     </div>
   </div>
 </section>
 
-<section class="sec dark on-dark" id="causas" aria-labelledby="causas-t">
+<section class="sec navy dark" id="causas" aria-labelledby="causas-t">
   <div class="wrap">
-    <div class="sec-head">
-      <div><p class="kicker reveal">Causas destacadas</p><h2 id="causas-t" class="reveal" style="--i:1">Litigantes reconocidos en causas de alta relevancia.</h2></div>
-      <p class="lead reveal" style="--i:2">Con un alto índice de resultados favorables ante la Corte de Apelaciones.</p>
+    <div class="head2">
+      <h2 id="causas-t" class="reveal">Litigantes reconocidos en causas de alta relevancia.</h2>
+      <p class="lead reveal">Con un alto índice de resultados favorables ante la Corte de Apelaciones.</p>
     </div>
     <ul class="cases">{cases}</ul>
   </div>
 </section>
 
-<section class="sec paper" id="inversionistas" aria-labelledby="inv-t">
-  <div class="wrap">
-    <div class="sec-head">
-      <div><p class="kicker reveal">Para inversionistas</p><h2 id="inv-t" class="reveal" style="--i:1">Oportunidades reales, riesgos bajo control.</h2></div>
-      <p class="lead reveal" style="--i:2">Revisamos el expediente y los títulos, le damos los números y ejecutamos la compra completa.</p>
+<section class="sec" id="inversionistas" aria-labelledby="inv-t">
+  <div class="wrap path-grid" id="servicios">
+    <div class="path-side">
+      <h2 id="inv-t" class="reveal">Usted trae el aviso. Nosotros llegamos hasta las llaves.</h2>
+      <p class="lead reveal">Para inversionistas, empresas y personas. Una propiedad, o varias en paralelo.</p>
+      <div class="ctas reveal">
+        <a class="btn" href="#contacto">Agendar una reunión</a>
+        <a class="link" href="/invertir-en-remates-judiciales/">Guía para inversionistas</a>
+      </div>
     </div>
-    <div class="risks">{invest}</div>
-    <div class="inv-cta reveal"><p>¿Compra o quiere comprar en remates? Revisemos juntos su próxima oportunidad.</p><div class="inv-actions"><a class="link light" href="/invertir-en-remates-judiciales/">Guía para inversionistas {ICO['arrow']}</a><a class="btn" href="#contacto">Agendar una reunión {ICO['arrow']}</a></div></div>
+    <ol class="path">{steps}</ol>
   </div>
 </section>
 
-<section class="sec dark on-dark" id="servicios" aria-labelledby="servicios-t">
-  <div class="wrap">
-    <div class="sec-head">
-      <div><p class="kicker reveal">Servicios</p><h2 id="servicios-t" class="reveal" style="--i:1">Todo el remate, en manos de un solo equipo.</h2></div>
-      <p class="lead reveal" style="--i:2">Todo el proceso o solo la etapa que necesite.</p>
+<section class="sec deep dark" id="cobertura" aria-labelledby="cob-t">
+  <div class="wrap cov-grid">
+    <div class="cov-side">
+      <h2 id="cob-t" class="reveal">De Arica a Magallanes.</h2>
+      <p class="lead reveal">Remates judiciales en tribunales y conservadores de las 16 regiones.</p>
     </div>
-    <div class="services">{services}</div>
-    <div class="regions reveal"><h3>Remates judiciales en las 16 regiones</h3><ul>{"".join(f"<li>{esc(r)}</li>" for r in REGIONES)}</ul></div>
+    {coverage()}
   </div>
 </section>
-
-<section class="sec" id="proceso" aria-labelledby="proceso-t">
-  <div class="wrap">
-    <div class="sec-head">
-      <div><p class="kicker reveal">Cómo trabajamos</p><h2 id="proceso-t" class="reveal" style="--i:1">Cinco pasos, sin sorpresas.</h2></div>
-      <p class="lead reveal" style="--i:2">Un responsable en cada etapa. Usted siempre sabe en qué va su remate.</p>
-    </div>
-    <ol class="steps"><span class="bar-fill" aria-hidden="true"></span>{steps}</ol>
-  </div>
-</section>
-
-<section class="band on-dark" aria-label="La primera opción en remates judiciales">
-  <div class="bg">{pic("columnas", "100vw")}</div>
-  <div class="wrap">
-    <blockquote class="reveal">La primera opción <em>en remates judiciales.</em></blockquote>
-    <a class="btn reveal" style="--i:1" href="#contacto">Agendar una reunión {ICO['arrow']}</a>
-  </div>
-</section>
-
 
 <section class="sec" id="equipo" aria-labelledby="equipo-t">
   <div class="wrap">
-    <div class="sec-head">
-      <div><p class="kicker reveal">Equipo</p><h2 id="equipo-t" class="reveal" style="--i:1">Abogados dedicados al derecho inmobiliario.</h2></div>
-      <p class="lead reveal" style="--i:2">Estudios de títulos, litigación civil y tramitación de remates.</p>
+    <div class="head2">
+      <h2 id="equipo-t" class="reveal">Los mejores abogados jóvenes del mercado.</h2>
+      <p class="lead reveal">Número uno en confianza. Atención cercana y acompañamiento constante durante todo el proceso.</p>
     </div>
-    <div class="team">{team}</div>
-    <div class="alliance reveal">
-      <p><b>En alianza con {esc(CFG['estudio_aliado'])}</b> para litigios civiles y comerciales, particiones y regularizaciones.</p>
-      <a class="link" href="{CFG['estudio_aliado_url']}" rel="noopener">Conocer el estudio {ICO['arrow']}</a>
-    </div>
+    <ul class="team">{team}</ul>
+    <p class="ally reveal">En alianza con <a href="{CFG['estudio_aliado_url']}" rel="noopener">{esc(CFG['estudio_aliado'])}</a> para litigios civiles y comerciales, particiones y regularizaciones.</p>
   </div>
 </section>
 
-<section class="sec paper" id="preguntas" aria-labelledby="faq-t">
+<section class="sec mist" id="preguntas" aria-labelledby="faq-t">
   <div class="wrap faq-grid">
     <div class="faq-side">
-      <p class="kicker reveal">Preguntas frecuentes</p>
-      <h2 id="faq-t" class="reveal" style="--i:1">Lo que conviene saber antes de un remate.</h2>
-      <p class="lead reveal" style="--i:2">El detalle de cada etapa está en nuestra guía.</p>
-      <a class="link reveal" style="--i:3" href="/guia-remate-judicial/">Leer la guía {ICO['arrow']}</a>
+      <h2 id="faq-t" class="reveal">Antes de ofrecer.</h2>
+      <p class="lead reveal">Lo que más nos preguntan. El detalle de cada etapa está en <a href="/guia-remate-judicial/">nuestra guía</a>.</p>
     </div>
     {faq_html()}
   </div>
 </section>
 
-<section class="sec dark on-dark" id="contacto" aria-labelledby="contacto-t">
+<section class="sec navy dark" id="contacto" aria-labelledby="contacto-t">
   <div class="wrap contact">
     <div>
-      <p class="kicker reveal">Contacto</p>
-      <h2 id="contacto-t" class="reveal" style="--i:1">Agende una reunión con nuestro equipo.</h2>
-      <p class="lead reveal" style="--i:2">Cuéntenos qué busca y coordinamos una reunión, presencial o por videollamada.</p>
-      <div class="contact-info">
-        <a class="reveal" href="{wa_link()}" rel="noopener"><span class="ci">{ICO['wa']}</span><span><b>WhatsApp</b>La forma más rápida de contactarnos</span></a>
-        <a class="reveal" style="--i:1" href="tel:{CFG['telefono_href']}"><span class="ci">{ICO['phone']}</span><span><b>{esc(CFG['telefono'])}</b>Lunes a viernes</span></a>
-        <a class="reveal" style="--i:2" href="{CFG['mapa']}" rel="noopener"><span class="ci">{ICO['pin']}</span><span><b>{esc(CFG['direccion'])}</b>{esc(CFG['comuna'])}, Chile</span></a>
-      </div>
+      <h2 id="contacto-t" class="reveal">Agende su reunión.</h2>
+      <p class="lead reveal">Cuéntenos qué busca. Nos reunimos en la oficina o por videollamada.</p>
+      <ul class="contact-info">
+        <li><a href="{wa_link()}" rel="noopener">{ICO['wa']}<span>Escribir por WhatsApp</span></a></li>
+        <li><a href="tel:{CFG['telefono_href']}">{ICO['phone']}<span>{esc(CFG['telefono'])}</span></a></li>
+        <li><a href="{CFG['mapa']}" rel="noopener">{ICO['pin']}<span>{esc(CFG['direccion'])}, {esc(CFG['comuna'])}</span></a></li>
+      </ul>
     </div>
     {contact_form()}
   </div>
@@ -512,11 +449,9 @@ def guide():
     toc = "".join(f'<li><a href="#{sid}">{esc(t[3:])}</a></li>' for sid, t, _ in GUIDE)
     secs = "".join(f'<h2 id="{sid}">{esc(t)}</h2>' + "".join(f"<p>{esc(p)}</p>" for p in ps) for sid, t, ps in GUIDE)
     body = f"""
-<section class="page-hero has-bg on-dark">
-  <div class="bg">{pic("columnas", "100vw", lazy=False)}</div>
+<section class="page-hero dark">
   <div class="wrap">
     <ol class="crumbs"><li><a href="/">Inicio</a></li><li>Guía</li></ol>
-    <p class="kicker">Guía práctica</p>
     <h1>Cómo comprar una propiedad en remate judicial en Chile</h1>
     <p class="lead">Las ocho etapas de un remate, desde que encuentra el aviso hasta que recibe las llaves, y en qué fijarse en cada una.</p>
   </div>
@@ -528,7 +463,7 @@ def guide():
       <p class="lead">Comprar en remate puede ser una forma de acceder a una propiedad bajo su valor de mercado. A cambio, exige revisar con cuidado aspectos que en una compraventa normal resuelve el vendedor.</p>
       {secs}
       <div class="note"><b>Importante.</b> Esta guía es informativa y general. Cada remate tiene sus propias bases y cada propiedad su propia historia, por lo que conviene revisar su caso con un abogado antes de ofrecer.</div>
-      <p><a class="btn" href="/#contacto">Agendar una reunión {ICO['arrow']}</a></p>
+      <p><a class="btn" href="/#contacto">Agendar una reunión</a></p>
     </article>
   </div>
 </section>
@@ -572,11 +507,9 @@ def invest_guide():
     toc = "".join(f'<li><a href="#{sid}">{esc(t[3:])}</a></li>' for sid, t, _ in INVEST_GUIDE)
     secs = "".join(f'<h2 id="{sid}">{esc(t)}</h2>' + "".join(f"<p>{esc(x)}</p>" for x in ps) for sid, t, ps in INVEST_GUIDE)
     body = f"""
-<section class="page-hero has-bg on-dark">
-  <div class="bg">{pic("expediente", "100vw", lazy=False)}</div>
+<section class="page-hero dark">
   <div class="wrap">
     <ol class="crumbs"><li><a href="/">Inicio</a></li><li>Invertir en remates</li></ol>
-    <p class="kicker">Guía para inversionistas</p>
     <h1>Invertir en remates judiciales en Chile</h1>
     <p class="lead">Qué revisar, cómo calcular el costo real y cómo comprar varias propiedades sin perder el control. Por los abogados número uno en remates judiciales en todo Chile.</p>
   </div>
@@ -588,7 +521,7 @@ def invest_guide():
       <p class="lead">Los remates judiciales son una de las vías más usadas por inversionistas inmobiliarios para comprar bajo el valor de mercado. Con más de {N} remates tramitados, estos son los puntos que revisamos con cada cliente antes de ofrecer.</p>
       {secs}
       <div class="note"><b>Importante.</b> Esta guía es informativa y general. Cada remate tiene sus propias bases y cada propiedad su propia historia: revisemos su caso antes de que ofrezca.</div>
-      <p><a class="btn" href="/#contacto">Agendar una reunión {ICO['arrow']}</a></p>
+      <p><a class="btn" href="/#contacto">Agendar una reunión</a></p>
     </article>
   </div>
 </section>
@@ -607,7 +540,7 @@ def invest_guide():
 
 def privacy():
     body = f"""
-<section class="page-hero on-dark"><div class="wrap"><ol class="crumbs"><li><a href="/">Inicio</a></li><li>Privacidad</li></ol><h1>Política de privacidad</h1></div></section>
+<section class="page-hero dark"><div class="wrap"><ol class="crumbs"><li><a href="/">Inicio</a></li><li>Privacidad</li></ol><h1>Política de privacidad</h1></div></section>
 <section class="sec"><div class="wrap"><article class="prose">
 <p>En {esc(CFG['nombre'])} usamos los datos que nos entrega en el formulario de contacto o por WhatsApp (nombre, teléfono, correo y el detalle de su consulta) solo para responder su consulta y, si lo solicita, prestarle nuestros servicios.</p>
 <p>No vendemos ni cedemos sus datos a terceros. Pueden tener acceso a ellos los abogados del equipo y los proveedores tecnológicos que usamos para operar este sitio, siempre con ese único fin.</p>
@@ -620,7 +553,7 @@ def privacy():
 
 def not_found():
     body = """
-<section class="page-hero on-dark" style="min-height:70vh"><div class="wrap"><p class="kicker">Error 404</p><h1>Esta página no existe.</h1>
+<section class="page-hero dark" style="min-height:70vh"><div class="wrap"><h1>Esta página no existe.</h1>
 <p class="lead">Puede volver al inicio o escribirnos directamente.</p><p style="margin-top:32px"><a class="btn" href="/">Volver al inicio</a></p></div></section>"""
     page("/404.html", f"Página no encontrada | {CFG['nombre']}", "La página que busca no existe.", body, [])
     p = os.path.join(PUB, "404.html")

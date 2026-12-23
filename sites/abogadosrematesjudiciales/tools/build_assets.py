@@ -115,18 +115,9 @@ def build_plan():
 
 
 def rasterize():
-    """PNG para íconos y la imagen de redes sociales, con Chromium."""
+    """PNG para íconos, con Chromium. La imagen para compartir la hace build_og.py."""
     fav = open(os.path.join(PUB, "favicon.svg"), encoding="utf-8").read()
-    logo_neg = brand.arj_horizontal(KIND, "negativo")
-    og = f"""<!doctype html><html><head><meta charset="utf-8"><style>
-    @font-face{{font-family:M;src:url(file://{PUB}/assets/fonts/montserrat-500.woff2)}}
-    body{{margin:0;width:1200px;height:630px;background:{NAVY};display:grid;place-items:center;font-family:M}}
-    .l{{width:820px;margin-top:-30px}} .k{{position:absolute;left:0;right:0;bottom:64px;text-align:center;color:#C9CDDD;letter-spacing:.32em;font-size:17px}}
-    .bar{{position:absolute;left:570px;bottom:104px;width:60px;height:3px;background:{ACC_L}}}
-    </style></head><body><div class="l">{logo_neg}</div>
-    <div class="bar"></div><div class="k">N.º 1 EN REMATES JUDICIALES · TODO CHILE</div></body></html>"""
     jobs = [
-        ("og.png", og, 1200, 630),
         ("apple-touch-icon.png", f'<html><body style="margin:0;width:180px;height:180px">{fav}</body></html>', 180, 180),
         ("icon-512.png", f'<html><body style="margin:0;width:512px;height:512px">{fav}</body></html>', 512, 512),
         ("icon-192.png", f'<html><body style="margin:0;width:192px;height:192px">{fav}</body></html>', 192, 192),
@@ -136,10 +127,10 @@ def rasterize():
     os.makedirs(tmp, exist_ok=True)
     specs = []
     for name, html, w, h in jobs:
-        html = html.replace("<svg ", '<svg style="display:block;width:100%;height:100%" ', 1) if name != "og.png" else html
+        html = html.replace("<svg ", '<svg style="display:block;width:100%;height:100%" ', 1)
         p = os.path.join(tmp, name + ".html")
         write(p, html)
-        out = os.path.join(PUB if name != "og.png" else IMG, name)
+        out = os.path.join(PUB, name)
         specs.append({"src": p, "out": out, "w": w, "h": h})
     js = """
 const { chromium } = require('playwright');

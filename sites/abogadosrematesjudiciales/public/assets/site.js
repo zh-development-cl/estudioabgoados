@@ -11,8 +11,8 @@
     const finish = () => {
       if (done) return; done = true;
       root.classList.add('intro-out');
-      setTimeout(markReady, 250);
-      setTimeout(() => { root.classList.remove('play-intro', 'intro-out'); intro.remove(); }, 1300);
+      setTimeout(markReady, 200);
+      setTimeout(() => { root.classList.remove('play-intro', 'intro-out'); intro.remove(); }, 750);
     };
     try { sessionStorage.setItem('arj-intro', '1'); } catch (e) { /* sin almacenamiento: no pasa nada */ }
     const timer = setTimeout(finish, 2300);
@@ -23,25 +23,152 @@
     requestAnimationFrame(markReady);
   }
 
-  /* ---------- la cifra de la portada cuenta hasta su valor ---------- */
-  // El número real ya está en el HTML (buscadores, lectores de pantalla, sin JS);
-  // la animación solo lo recorre desde cero cuando la portada aparece.
-  const counters = [...document.querySelectorAll('.hero .count')];
-  if (counters.length && !reduce) {
-    const draw = (el, k) => { el.textContent = el.dataset.pre + Math.round(el.dataset.to * k).toLocaleString('es-CL'); };
-    counters.forEach(el => draw(el, 0));
-    const run = () => {
-      const t0 = performance.now(), dur = 1800;
-      const step = now => {
-        const k = Math.min(1, (now - t0) / dur);
-        counters.forEach(el => draw(el, 1 - Math.pow(1 - k, 4)));
-        if (k < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const inOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  // un solo «scroll» por cuadro para todo lo que sigue el avance de la página
+  const onFrame = [];
+  let queued = false;
+  const tick = () => { queued = false; onFrame.forEach(f => f()); };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(tick); } };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
+
+  /* ---------- la figura: un «1» que se transforma en Chile ---------- */
+  // El HTML trae el mapa terminado. Cada región guarda en data-one su franja del «1»;
+  // aquí se emparejan los dos contornos y se pasa de uno a otro, de norte a sur.
+  const hero = document.querySelector('.hero');
+  const fig = document.querySelector('.fig');
+  if (hero && fig) {
+    const N = 72;
+    const pts = d => d.slice(1, -1).split('L').map(s => s.split(' ').map(Number));
+    const area = r => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+    const sample = ring => {                       // N puntos a distancias iguales por el contorno
+      const r = area(ring) < 0 ? ring.slice().reverse() : ring;
+      const len = r.map((p, i) => { const q = r[(i + 1) % r.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); });
+      const total = len.reduce((a, b) => a + b, 0), out = [];
+      let i = 0, acc = 0;
+      for (let n = 0; n < N; n++) {
+        const at = total * n / N;
+        while (acc + len[i] < at) acc += len[i++];
+        const k = len[i] ? (at - acc) / len[i] : 0, p = r[i], q = r[(i + 1) % r.length];
+        out.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]);
+      }
+      return out;
     };
-    // espera a que termine la animación de entrada y a que la franja de cifras aparezca
-    const wait = () => (root.classList.contains('ready') ? setTimeout(run, 650) : setTimeout(wait, 80));
-    wait();
+    const unit = r => {                            // contorno llevado a un cuadrado de 1×1, para comparar formas
+      const xs = r.map(p => p[0]), ys = r.map(p => p[1]);
+      const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x || 1, h = Math.max(...ys) - y || 1;
+      return r.map(p => [(p[0] - x) / w, (p[1] - y) / h]);
+    };
+    const regs = [...fig.querySelectorAll('path[data-one]')].map(el => {
+      const end = el.getAttribute('d'), one = el.dataset.one;
+      const a = sample(pts(one)), b0 = sample(pts(end)), ua = unit(a), ub = unit(b0);
+      let best = 0, min = Infinity;                // giro que menos retuerce la forma
+      for (let s = 0; s < N; s += 2) {
+        let sum = 0;
+        for (let n = 0; n < N; n += 3) { const q = ub[(n + s) % N]; sum += (ua[n][0] - q[0]) ** 2 + (ua[n][1] - q[1]) ** 2; }
+        if (sum < min) { min = sum; best = s; }
+      }
+      return { el, one, end, a, b: a.map((_, n) => b0[(n + best) % N]), n: el.dataset.n, y: +el.dataset.y };
+    });
+    const tag = fig.querySelector('.fig-tag');
+    const DUR = 1700, LAG = 0.42;
+    let prog = 1, goal = 1, last = 0, raf = 0;
+    const draw = () => regs.forEach((r, i) => {
+      const k = inOut(clamp((prog - LAG * i / 15) / (1 - LAG)));
+      if (r.k === k) return;
+      r.k = k;
+      r.el.setAttribute('d', k === 0 ? r.one : k === 1 ? r.end
+        : 'M' + r.a.map((p, n) => (p[0] + (r.b[n][0] - p[0]) * k).toFixed(1) + ' ' + (p[1] + (r.b[n][1] - p[1]) * k).toFixed(1)).join('L') + 'Z');
+    });
+    const step = now => {
+      const dt = (now - last) / DUR; last = now;
+      prog = goal > prog ? Math.min(goal, prog + dt) : Math.max(goal, prog - dt);
+      draw();
+      raf = prog === goal ? 0 : requestAnimationFrame(step);
+      hero.classList.toggle('whole', prog === 1);
+      if (!raf && goal === 1) sweep();
+    };
+    const set = to => {
+      goal = to; stopSweep();
+      hero.dataset.fig = to ? 'chile' : 'one';
+      if (!to) hero.classList.remove('whole');
+      if (reduce) { prog = to; draw(); hero.classList.toggle('whole', !!to); return; }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    };
+    const light = r => {
+      regs.forEach(x => x.el.classList.toggle('lit', x === r));
+      tag.classList.toggle('on', !!r);
+      if (r) { tag.textContent = r.n; tag.style.top = r.y + '%'; }
+    };
+    // al terminar, recorre el país una vez nombrando cada región
+    let timer = 0;
+    const stopSweep = () => { clearTimeout(timer); timer = 0; light(null); };
+    const sweep = (i = 0) => { if (i > 15) { stopSweep(); return; } light(regs[i]); timer = setTimeout(sweep, 150, i + 1); };
+
+    if (reduce) { hero.dataset.fig = 'chile'; hero.classList.add('whole'); }
+    else {
+      prog = goal = 0; hero.dataset.fig = 'one'; draw();
+      const wait = () => (root.classList.contains('ready') ? setTimeout(() => set(1), 2500) : setTimeout(wait, 80));
+      wait();
+    }
+    fig.addEventListener('click', () => { if (root.classList.contains('ready')) set(goal ? 0 : 1); });
+    if (window.matchMedia('(hover: hover)').matches) {
+      // basta con pasar a la altura de la región: el país es angosto para apuntarle justo
+      fig.addEventListener('pointermove', e => {
+        if (prog !== 1) return;
+        const b = fig.getBoundingClientRect(), y = (e.clientY - b.top) / b.height * 100;
+        clearTimeout(timer); timer = 0;
+        light(regs.reduce((m, r) => (Math.abs(r.y - y) < Math.abs(m.y - y) ? r : m)));
+      });
+      fig.addEventListener('pointerleave', () => { if (prog === 1) stopSweep(); });
+    }
+  }
+
+  /* ---------- las cifras cuentan hasta su valor cuando se ven ---------- */
+  // El número real ya está en el HTML (buscadores, lectores de pantalla, sin JS).
+  const counters = [...document.querySelectorAll('.count')];
+  if (counters.length && !reduce && 'IntersectionObserver' in window) {
+    const put = (el, k) => { el.textContent = Math.round(el.dataset.to * k).toLocaleString('es-CL', { useGrouping: 'always' }); };
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const t0 = performance.now(), dur = 1700;
+      const run = now => { const k = clamp((now - t0) / dur); put(e.target, 1 - Math.pow(1 - k, 4)); if (k < 1) requestAnimationFrame(run); };
+      requestAnimationFrame(run);
+    }), { threshold: 0.35 });
+    counters.forEach(el => { put(el, 0); io.observe(el); });
+  }
+
+  /* ---------- la línea del recorrido avanza con la página ---------- */
+  const path = document.querySelector('.path');
+  if (path && !reduce) {
+    onFrame.push(() => {
+      const r = path.getBoundingClientRect();
+      path.style.setProperty('--p', clamp((window.innerHeight * 0.62 - r.top) / r.height).toFixed(4));
+    });
+  }
+
+  /* ---------- cobertura: el país se recorre de norte a sur al bajar ---------- */
+  const cov = document.querySelector('.cov');
+  if (cov) {
+    const items = [...cov.querySelectorAll('[data-r]')];
+    let cur = -2, held = -1;
+    const mark = i => {
+      if (i === cur) return;
+      cur = i;
+      items.forEach(el => { const n = +el.dataset.r; el.classList.toggle('seen', n <= i); el.classList.toggle('now', n === i); });
+    };
+    const at = () => {
+      if (held >= 0) return held;
+      const r = cov.getBoundingClientRect(), vh = window.innerHeight;
+      return Math.min(15, Math.floor((vh * 0.6 - r.top) / r.height * 16));   // -1: todavía no llega
+    };
+    if (reduce) mark(15); else onFrame.push(() => mark(Math.max(-1, at())));
+    if (window.matchMedia('(hover: hover)').matches && !reduce) {
+      cov.addEventListener('pointerover', e => { const el = e.target.closest('[data-r]'); if (el) { held = +el.dataset.r; mark(held); } });
+      cov.addEventListener('pointerleave', () => { held = -1; mark(Math.max(-1, at())); });
+    }
   }
 
   /* ---------- encabezado y botón de WhatsApp ---------- */
@@ -53,8 +180,8 @@
     head.classList.toggle('scrolled', y > 16);
     if (wa) wa.classList.toggle('show', y > window.innerHeight * 0.6);
   };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  onFrame.push(onScroll);
+  tick();
 
   // El botón flotante de WhatsApp se aparta en el contacto y en el pie: ahí ya hay
   // enlaces a WhatsApp y el botón tapaba el botón de enviar y los textos del pie.
@@ -88,7 +215,6 @@
   // frena, dura según la distancia y se detiene si la persona mueve la página.
   let scrollAnim = null;
   const stopScroll = () => { if (scrollAnim) { cancelAnimationFrame(scrollAnim); scrollAnim = null; } };
-  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const glideTo = el => {
     const offset = head.offsetHeight + 16;
     const target = () => Math.max(0, Math.min(el.getBoundingClientRect().top + window.scrollY - offset, document.documentElement.scrollHeight - window.innerHeight));
@@ -101,7 +227,7 @@
     const step = now => {
       const k = Math.min(1, (now - t0) / duration);
       // el destino se recalcula en cada cuadro: las secciones cambian de alto al aparecer
-      window.scrollTo(0, from + (target() - from) * ease(k));
+      window.scrollTo(0, from + (target() - from) * inOut(k));
       scrollAnim = k < 1 ? requestAnimationFrame(step) : null;
     };
     scrollAnim = requestAnimationFrame(step);
@@ -122,29 +248,11 @@
   });
 
   /* ---------- aparición al hacer scroll ---------- */
-  const targets = document.querySelectorAll('.reveal, .steps');
+  const targets = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window && !reduce) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        // Si el bloque trae una foto que aún no carga, se espera a que esté lista
-        // (máximo 1,2 s): si no, la animación descubre un cuadro vacío.
-        const img = e.target.querySelector('img');
-        const show = () => e.target.classList.add('in');
-        if (!img || (img.complete && img.naturalWidth)) { show(); return; }
-        img.loading = 'eager';
-        let done = false;
-        const go = () => { if (!done) { done = true; requestAnimationFrame(show); } };
-        (img.decode ? img.decode() : Promise.reject()).then(go, () => img.addEventListener('load', go, { once: true }));
-        setTimeout(go, 1200);
-      });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
-    // las fotos empiezan a cargar bastante antes de llegar a ellas
-    const pre = new IntersectionObserver(entries => entries.forEach(e => {
-      if (e.isIntersecting) { e.target.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; }); pre.unobserve(e.target); }
-    }), { rootMargin: '900px 0px 900px 0px' });
-    document.querySelectorAll('.photo, .who article, .band').forEach(t => pre.observe(t));
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { io.unobserve(e.target); e.target.classList.add('in'); }
+    }), { rootMargin: '0px 0px -9% 0px' });
     targets.forEach(t => io.observe(t));
   } else {
     targets.forEach(t => t.classList.add('in'));
@@ -174,22 +282,6 @@
     if (open) faqs.forEach(o => { if (o !== d && o.open) { o._closing = true; setOpen(o, false); } });
     setOpen(d, open);
   }));
-
-  /* ---------- franja de la cita: la foto se mueve un poco más lento que la página ---------- */
-  const band = document.querySelector('.band');
-  const bandImg = band && band.querySelector('.bg img');
-  if (bandImg && !reduce) {
-    let ticking = false;
-    const par = () => {
-      ticking = false;
-      const r = band.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) return;
-      const k = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight; // de -1 a 1 aprox.
-      bandImg.style.setProperty('--par', (k * -42).toFixed(1) + 'px');
-    };
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(par); } }, { passive: true });
-    par();
-  }
 
   /* ---------- índice de la guía ---------- */
   const tocLinks = document.querySelectorAll('.toc a');

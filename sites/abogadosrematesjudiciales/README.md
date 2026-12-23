@@ -10,15 +10,18 @@ Sitio de **Abogados Remates Judiciales**. Es estático (HTML, CSS y JS sin frame
 | `public/assets/site.css`, `site.js` | Estilos y comportamiento, incluida la animación de entrada. |
 | `tools/site.json` | Teléfono, WhatsApp, dirección y dominio. |
 | `tools/build_site.py` | Contenido y plantillas de las páginas, datos estructurados, sitemap, `robots.txt` y `llms.txt`. |
-| `tools/build_assets.py` | Logos, íconos e imagen para redes, a partir de `brand/remates-judiciales/build.py`. |
-| `tools/build_photos.py` | Convierte las fotografías a WebP en dos tamaños. |
+| `tools/build_assets.py` | Logos e íconos, a partir de `brand/remates-judiciales/build.py`. |
+| `tools/build_chile.py` | Geometría de la portada: el «1» en 16 franjas y las 16 regiones (`chile-regiones.geojson` → `chile.json`). |
+| `tools/build_og.py` | Imagen que se ve al compartir el sitio por WhatsApp o redes. |
 | `src/worker.js` | Recibe `POST /api/contacto`, lo guarda en D1 y avisa por correo si Brevo está configurado. |
 | `schema.sql` | Tabla `contactos` del buzón único. |
 | `wrangler.jsonc` | Configuración de Cloudflare. |
 
-## Fotografías
+## Diseño
 
-Las fotos de `public/assets/fotos/` son imágenes de ambiente generadas con IA (edificios, columnas, escritorio, sala, calle). No retratan al equipo ni la oficina del estudio. Hay que reemplazarlas por fotos reales cuando el cliente las envíe: se dejan los JPG originales en una carpeta y se ejecuta `python3 tools/build_photos.py <carpeta>`, que genera los WebP con los mismos nombres.
+La idea central es la figura de la portada: un «1» de 16 franjas que se transforma en Chile, una franja por región. Une los dos mensajes del cliente, «número uno» y «todo Chile». El HTML trae el mapa terminado y `site.js` parte desde el «1» (`data-one`); sin JavaScript o con movimiento reducido se ve el mapa quieto. En «Cobertura» el mismo mapa se recorre de norte a sur al bajar.
+
+El sitio no usa fotografías. Cuando lleguen las del equipo, van en la sección «Equipo». El mapa usa datos de Natural Earth (dominio público) y muestra Chile continental.
 
 ## Comandos
 

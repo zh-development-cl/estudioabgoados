@@ -310,7 +310,7 @@ def coverage():
 def home():
     def num(value, label, pre="+", post="", cls=""):
         plus = f"<i>{pre}</i>" if pre else ""
-        return (f'<div class="num {cls}"><b>{plus}<span class="count" data-to="{int(value.replace(".", ""))}">{value}</span>{post}</b>'
+        return (f'<div class="num {cls}"><b>{plus}<span class="count">{value}</span>{post}</b>'
                 f'<span>{label}</span></div>')
     steps = "".join(f'<li><h3>{esc(t)}</h3><p>{esc(d)}</p></li>' for t, d in SERVICES)
     cases = "".join(f'<li class="reveal"><h3>{esc(t)}</h3><p>{esc(d)}</p></li>' for t, d in CASES)
@@ -337,7 +337,7 @@ def home():
     {num(N, "remates judiciales", cls="big")}
     <div class="num-row">
       {num(CFG["patrocinios"], "patrocinios judiciales")}
-      {num(CFG["anos_trayectoria"], "de trayectoria profesional", pre="", post=" años")}
+      {num(CFG["anos_trayectoria"], "de trayectoria profesional", pre="", post='<span class="unit"> años</span>')}
       {num(CFG["precarios_arriendos"], "asuntos de precario y arrendamiento")}
     </div>
   </div>

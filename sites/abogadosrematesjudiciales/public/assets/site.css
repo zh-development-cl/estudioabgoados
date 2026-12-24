@@ -131,14 +131,28 @@ h3 { font-size: clamp(23px, 2.1vw, 29px); line-height: 1.16; letter-spacing: -.0
 
 /* ---------- cifras ---------- */
 .nums { padding: clamp(56px, 7vw, 104px) 0 clamp(72px, 9vw, 136px); }
-.num b { display: block; font: 400 clamp(52px, 7.4vw, 112px)/.95 var(--serif); letter-spacing: -.035em; color: var(--navy); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
-.num > span { display: block; margin-top: 14px; font-size: 17px; line-height: 1.4; color: var(--text); max-width: 15em; }
-.num.big b { font-size: clamp(116px, 34vw, 530px); line-height: .74; margin-bottom: -.12em; letter-spacing: -.045em; color: var(--acc); }
+.num b { display: block; font: 400 clamp(52px, 7.4vw, 112px)/.95 var(--serif); letter-spacing: -.035em; color: var(--navy); white-space: nowrap; }
 /* el signo + acompaña a la cifra sin pesar lo mismo que ella */
-.num b i { font-style: normal; font-size: .5em; line-height: 1; vertical-align: .5em; margin-right: .06em; letter-spacing: 0; }
+.num b i { display: inline-block; font-style: normal; font-size: .5em; line-height: 1; vertical-align: .5em; margin-right: .06em; letter-spacing: 0; }
+.num > span { display: block; position: relative; z-index: 2; margin-top: 14px; font-size: 17px; line-height: 1.4; color: var(--text); max-width: 15em; }
+.num.big b { font-size: clamp(116px, 34vw, 530px); line-height: .74; margin-bottom: -.12em; letter-spacing: -.045em; color: var(--acc); }
 .num.big b i { font-size: .34em; vertical-align: 1.16em; margin-right: .08em; margin-left: -.04em; }
-.num.big > span { font: 400 clamp(26px, 3vw, 44px)/1 var(--serif); letter-spacing: -.015em; color: var(--ink); max-width: none; margin-top: clamp(16px, 1.8vw, 30px); }
-.num-row { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 40px clamp(28px, 5vw, 80px); margin-top: clamp(48px, 6vw, 88px); }
+.num.big > span { font: 400 clamp(26px, 3vw, 44px)/1 var(--serif); letter-spacing: -.015em; color: var(--ink); max-width: none; margin-top: clamp(20px, 2.9vw, 46px); }
+.num-row { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 40px clamp(28px, 5vw, 80px); margin-top: clamp(52px, 6vw, 92px); }
+.num-row .num { position: relative; padding-top: clamp(26px, 2.6vw, 40px); }
+.num-row .num::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--line); transform-origin: left; }
+/* Carriles de los dígitos: una ventana justa a la cifra, con los bordes difuminados. En una
+   línea de 1em, el dígito de la Pagella va de .02em a .75em; el difuminado cae fuera de eso. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.odo { display: inline-block; position: relative; line-height: 1; margin: -.3em 0; clip-path: inset(-.1em -.2em .18em); }
+.odo::before, .odo::after { content: ""; position: absolute; left: -.2em; right: -.2em; height: .12em; z-index: 1; pointer-events: none; }
+.odo::before { top: -.1em; background: linear-gradient(var(--white), rgba(255, 255, 255, 0)); }
+.odo::after { top: .76em; height: .065em; background: linear-gradient(rgba(255, 255, 255, 0), var(--white)); }
+.cell { display: inline-block; position: relative; }
+.ghost { visibility: hidden; }
+.reel { position: absolute; left: 0; right: 0; top: 0; }
+.reel > span { display: block; height: 1em; text-align: center; }
+.num:not(.go) .reel { will-change: transform; }
 
 /* ---------- causas ---------- */
 .cases li { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 8px clamp(32px, 6vw, 104px); align-items: baseline; padding: clamp(22px, 2.5vw, 36px) 0; position: relative; }
@@ -296,6 +310,13 @@ html.intro-out .intro .half { opacity: 0; transition: opacity .45s var(--ease) .
 @keyframes slab { from { opacity: 0; transform: translateY(-70px); } to { opacity: 1; transform: none; } }
 .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease-out), transform 1s var(--ease-out); }
 .js .reveal.in { opacity: 1; transform: none; }
+.js .num b i { opacity: 0; transform: translateY(.3em); }
+.js .num.go b i { opacity: 1; transform: none; transition: opacity .7s var(--ease) 1.1s, transform .9s var(--ease-out) 1.1s; }
+.js .num > span, .js .num .unit { opacity: 0; }
+.js .num > span { transform: translateY(14px); }
+.js .num.go > span, .js .num.go .unit { opacity: 1; transform: none; transition: opacity 1s var(--ease) .5s, transform 1.2s var(--ease-out) .5s; }
+.js .num-row .num::before { transform: scaleX(0); }
+.js .num-row .num.go::before { transform: none; transition: transform 1.3s var(--ease-out); }
 .js .cases li.reveal { transform: none; opacity: 1; }
 .js .cases li.reveal > * { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease-out) .12s, transform 1s var(--ease-out) .12s; }
 .js .cases li.reveal.in > * { opacity: 1; transform: none; }
@@ -341,8 +362,8 @@ html.intro-out .intro .half { opacity: 0; transition: opacity .45s var(--ease) .
   .hero .ctas .btn.ghost span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .num.big b { font-size: 36.5vw; }
   .num-row { grid-template-columns: 1fr; gap: 0; margin-top: 40px; }
-  .num-row .num { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
-  .num-row .num b { font-size: 50px; }
+  .num-row .num { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: center; padding: 24px 0; }
+  .num-row .num b { font-size: clamp(50px, 14.6vw, 64px); }
   .num-row .num > span { margin: 0; font-size: 16px; }
   .cases li, .team li { grid-template-columns: minmax(0, 1fr); }
   .why { grid-template-columns: minmax(0, 1fr); }

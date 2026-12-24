@@ -125,19 +125,57 @@
     }
   }
 
-  /* ---------- las cifras cuentan hasta su valor cuando se ven ---------- */
-  // El número real ya está en el HTML (buscadores, lectores de pantalla, sin JS).
-  const counters = [...document.querySelectorAll('.count')];
-  if (counters.length && !reduce && 'IntersectionObserver' in window) {
-    const put = (el, k) => { el.textContent = Math.round(el.dataset.to * k).toLocaleString('es-CL', { useGrouping: 'always' }); };
+  /* ---------- cifras: cada dígito rueda en su propio carril y frenan de izquierda a derecha ---------- */
+  // El número real queda en el HTML para buscadores y lectores de pantalla. Cada dígito
+  // ocupa desde el principio su ancho final, así nada se corre de lugar, y solo se mueve
+  // con «transform»: lo anima el navegador fuera del hilo principal, fluido en el teléfono.
+  const figures = [...document.querySelectorAll('.num')];
+  if (figures.length && !reduce && 'IntersectionObserver' in window && Element.prototype.animate) {
+    const span = (cls, text) => { const s = document.createElement('span'); s.className = cls; if (text !== undefined) s.textContent = text; return s; };
+    const build = num => {
+      const el = num.querySelector('.count'), value = el.textContent;
+      const odo = span('odo'), reels = [];
+      odo.setAttribute('aria-hidden', 'true');
+      [...value].forEach(ch => {
+        const cell = span('cell');
+        cell.append(span('ghost', ch));
+        const reel = span('reel');
+        if (/\d/.test(ch)) {
+          const d = +ch, i = reels.length, len = i ? 3 + i : Math.min(d, 2);
+          reel.append(span('', '\u00a0'));
+          for (let k = len - 1; k >= 0; k--) reel.append(span('', String((d - k + 20) % 10)));
+          reels.push({ reel, len, i });
+        } else {
+          reel.append(span('', '\u00a0'), span('', ch));
+          reels.push({ reel, len: 1, i: Math.max(0, reels.length - 0.5), dot: true });
+        }
+        cell.append(reel); odo.append(cell);
+      });
+      el.classList.add('sr');
+      el.after(odo);
+      return () => {
+        const big = num.classList.contains('big');
+        const runs = reels.map(r => {
+          const a = r.reel.animate(
+            [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(0,${-r.len}em,0)` }],
+            { duration: (big ? 2000 : 1700) + r.i * 240, delay: r.i * 90, easing: 'cubic-bezier(.26,.1,.05,1)', fill: 'both' });
+          // al detenerse queda solo el dígito final, sin el resto de la cinta
+          a.onfinish = () => { while (r.reel.children.length > 1) r.reel.firstChild.remove(); a.cancel(); };
+          return a.finished;
+        });
+        num.classList.add('go');
+        return runs;
+      };
+    };
+    const starts = new Map(figures.map(n => [n, build(n)]));
     const io = new IntersectionObserver(entries => entries.forEach(e => {
       if (!e.isIntersecting) return;
       io.unobserve(e.target);
-      const t0 = performance.now(), dur = 1700;
-      const run = now => { const k = clamp((now - t0) / dur); put(e.target, 1 - Math.pow(1 - k, 4)); if (k < 1) requestAnimationFrame(run); };
-      requestAnimationFrame(run);
-    }), { threshold: 0.35 });
-    counters.forEach(el => { put(el, 0); io.observe(el); });
+      starts.get(e.target)();
+    }), { rootMargin: '0px 0px -12% 0px', threshold: 0.4 });
+    figures.forEach(n => io.observe(n));
+  } else {
+    figures.forEach(n => n.classList.add('go'));
   }
 
   /* ---------- la línea del recorrido avanza con la página ---------- */
